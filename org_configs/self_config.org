@@ -95,6 +95,8 @@
   - [[开发支持][开发支持]]
     - [[嵌套括号着色：rainbow-delimiters][嵌套括号着色：rainbow-delimiters]]
     - [[代码理解、补全与诊断][代码理解、补全与诊断]]
+      - [[补全界面：Corfu][补全界面：Corfu]]
+      - [[补全来源：Cape][补全来源：Cape]]
     - [[格式化（暂不启用）][格式化（暂不启用）]]
   - [[版本控制][版本控制]]
     - [[插件、依赖与加载方式][插件、依赖与加载方式]]
@@ -117,6 +119,7 @@
       - [[Dashboard 栏目快捷键][Dashboard 栏目快捷键]]
       - [[候选界面快捷键：vertico-quick][候选界面快捷键：vertico-quick]]
       - [[Dired 目录导航：h / l][Dired 目录导航：h / l]]
+      - [[Evil 插入／替换状态：补全候选上下移动][Evil 插入／替换状态：补全候选上下移动]]
       - [[Evil 初始状态的可选清单][Evil 初始状态的可选清单]]
       - [[普通模式 s：只在文本编辑里用 Avy][普通模式 s：只在文本编辑里用 Avy]]
       - [[General 怎么修改：对照示例][General 怎么修改：对照示例]]
@@ -303,6 +306,7 @@ Dashboard 已配置五类列表、内置横幅、导航按钮、居中布局及�
 启动完成输出耗时与 GC 快照；ESUP 保留默认不生成的可选示例，不参与正常启动分析。
 新增 early-init.el，由 Org 的“启动前设置”节单独生成；实际提速效果待重启对比。
 目录章节编号扩展已取消，保留 toc-org 原生无序目录。
+补全层已写入 Corfu（正文弹窗）与 Cape（路径、已输入词来源）；Eglot、clangd、Flymake、Eldoc 与 Tree-sitter 仍待配置。
 本轮新增了界面、字体、主题、状态栏和可选装饰配置，并重新生成 init.el；
 没有加载新配置、安装或编译插件，也没有进行图形／终端交互验证。
 
@@ -326,7 +330,7 @@ Dashboard 已配置五类列表、内置横幅、导航按钮、居中布局及�
 | Avy、搜索与候选界面         | 已配置   | 第二阶段；文本编辑里普通模式 s 跳转，等待手动安装和验证 |
 | Embark 候选与上下文操作     | 已配置   | C-. 英文动作菜单；用户已确认本机使用正常、符合需求 |
 | 文件、项目、保存与刷新       | 已配置   | 本地文本延迟保存；保留冲突检查，等待手动验证        |
-| 开发支持                    | 部分配置 | 括号着色已写入；补全、语言服务与诊断仍待配置       |
+| 开发支持                    | 部分配置 | 括号着色、Corfu／Cape 已写入；语言服务、诊断与语法库待配置 |
 | Git 操作与修改标记          | 已配置   | 本机已安装；状态页与日志入口可用，其他流程待验证   |
 | Helpful 与 which-key        | 已配置   | 帮助查询与按键提示；等待手动启动验证                |
 | General 与统一键位          | 已配置   | 逗号 leader，备用 C-c ,；集中在个人配置最后         |
@@ -835,7 +839,7 @@ which-key 使用内置版本。Consult 等后续插件仍未声明，不会因�
    │  └─ 自动保存、恢复与外部修改刷新
    ├─ Dashboard：最近文件／书签／项目／日程／寄存器
    ├─ 开发支持
-   │  ├─ Eglot / clangd / Corfu / Flymake / Eldoc / Tree-sitter
+   │  ├─ Eglot / clangd / Corfu + Cape / Flymake / Eldoc / Tree-sitter
    │  └─ 格式化（暂不启用）
    ├─ 版本控制：Magit / diff-hl
    ├─ 帮助与交互提示：Helpful / 内置帮助 / which-key
@@ -2444,8 +2448,9 @@ Avy 也支持标签阶段的 action dispatch，具体键和动作由 =avy-dispat
 | Marginalia | 为支持的候选类别附加说明 | 命令说明、文件属性等注释 |
 | Consult | 提供搜索、切换与导航命令 | consult-line、consult-buffer 等带预览的选择 |
 
-它们不提供代码缓冲区内的弹出补全；后续 Corfu 负责那个界面。
-本配置不改 =completion-in-region-function=；候选动作由后文 Embark 独立提供。
+它们不提供代码缓冲区内的弹出补全；该界面现由 Corfu 负责（见“开发支持”）。
+Corfu 启用时会在缓冲区局部设置 =completion-in-region-function=；
+本配置不手工改这个变量。候选动作仍由后文 Embark 独立提供。
 
 ***** 命令、界面与增强：谁做了什么
 
@@ -2464,6 +2469,9 @@ Vertico、Orderless、Marginalia 管界面，Consult 提供命令，两类插件
 | Marginalia | 界面 | 候选旁边的说明文字 | 命令不变，只多了注释 |
 | Consult | 命令 | 提供一批新命令（搜索、切换、跳转），自带预览 | 不替换原生命令，需要调用这些新命令才会用到 |
 | Embark | 命令与界面 | 对候选或光标处目标执行动作（=C-.=） | 命令不变，多了动作菜单 |
+
+Corfu 不属于这四个 minibuffer 插件：它在正文缓冲区显示补全弹窗，
+不参与 =M-x=／=find-file= 的候选，详见“开发支持”。
 
 *原生命令的实际调用情况*（以 =init.el= 中的绑定为准）：
 
@@ -3869,13 +3877,200 @@ rainbow-delimiters 按嵌套深度给括号着色，帮助辨认 Lisp 等代码�
 
 *** 代码理解、补全与诊断
 
-Eglot、clangd、Corfu、Flymake、Eldoc 与语法高亮。
+本节按“数据来源 → Emacs 接口 → 显示界面”分层，不把插件当成互相替代的同类工具：
+
+- 语言服务器（clangd 等）提供语义数据，Eglot 把数据接到 Emacs 标准接口；
+- Corfu 显示补全弹窗，Flymake 显示诊断，Eldoc 显示签名和文档；
+- Cape 为 Corfu 补充文件路径、缓冲区词汇等候选来源；
+- Tree-sitter 独立做本地语法解析，不依赖 Eglot 或 Corfu。
+
+本轮只配置 Corfu 与 Cape；Eglot、clangd、Flymake、Eldoc 与 Tree-sitter 仍是后续计划。
 查看内核代码时，还需根据实际内核构建环境准备 =compile_commands.json=。
-通过 Eglot 提供定义／引用跳转、符号重命名与代码动作；Corfu 显示补全，
-Flymake 展示诊断，Eldoc 展示函数签名和文档。
-Tree-sitter 框架内置，但语言语法库需另行安装；语法库不可用时保留常规高亮。
-Windows 图形和终端模式分别验证。跨平台配置 clangd 路径，
+Windows 图形和终端模式分别验证；跨平台配置 clangd 路径；
 内核的目标架构、编译参数和生成头文件来自实际构建环境，不能仅靠安装 clangd。
+状态：Corfu／Cape 配置已写入，本机尚未安装；Eglot 等仍待配置。
+
+**** 补全界面：Corfu
+
+Corfu 负责正文缓冲区光标处的候选弹窗，是 =completion-in-region= 的显示层。
+它不产生候选：候选来自 =completion-at-point-functions=（CAPF），
+主模式、Elisp、Eglot 和下一节的 Cape 都可以往这个列表里提供来源。
+
+与 Vertico 的分工：Vertico 管 minibuffer（=M-x=、=find-file= 等），Corfu 管正文缓冲区。
+=find-file= 输入框里的路径补全已经由 Vertico 和 vertico-directory 完成，Corfu 不接管那里；
+Cape 的 =cape-file= 补的是你在正文里写的路径（例如 Org 链接或脚本内容）。
+
+以下参数全部显式写出；标注“插件默认”的值是本配置保持默认的选择，
+需要调整时直接改对应行并重启。
+
+#+begin_src emacs-lisp
+;;; Corfu：正文缓冲区内的补全弹窗；候选来自 completion-at-point-functions（CAPF）。
+;; 弹窗内按键保持插件默认：M-n／M-p、↑／↓ 移动，TAB 接受候选，C-g 取消，
+;; M-TAB 展开，M-h 看文档，M-g 跳定义，M-SPC 插入分隔符；
+;; RET 在本配置中不参与补全，保留换行（见 :config 的 keymap-unset）；
+;; C-n／C-p 由统一快捷键章节接入 Evil 插入／替换状态。
+(use-package corfu
+  :custom
+  ;; 插件默认 nil：只在手动触发（M-TAB／C-M-i）时弹窗；本配置改为 t，输入时自动显示。
+  ;; 自动补全可能执行候选来源的代码（尤其 elisp-completion-at-point），
+  ;; 打开来源不可信的文件时改回 nil 即可。
+  (corfu-auto t)
+  ;; 插件默认 0.2：自动弹出前的等待秒数；调小更快但更耗性能，不建议设为 0。
+  (corfu-auto-delay 0.2)
+  ;; 插件默认 3：至少输入 3 个字符才自动弹出；源码建议不要低于 2。
+  (corfu-auto-prefix 3)
+  ;; 插件默认 ""：触发字符；设为 "." 或 "/" 可在输入后立即弹出，留空则只按前缀长度判断。
+  (corfu-auto-trigger "")
+  ;; 插件默认：这些命令执行后触发自动补全（符号或正则），逐项保留默认值。
+  (corfu-auto-commands
+   '("self-insert-command\\'" "delete-backward-char\\'" "\\`backward-delete-char"
+     c-electric-colon c-electric-lt-gt c-electric-slash c-scope-operator))
+  ;; 插件默认 nil：候选到头后不循环；改为 t 后 M-n／↓ 会回到第一个候选。
+  (corfu-cycle nil)
+  ;; 插件默认 'valid：有有效候选时预选第一项；也可选 'prompt、'first 或 'directory。
+  (corfu-preselect 'valid)
+  ;; 插件默认 'insert：把当前候选临时插入缓冲区预览；改为 nil 只高亮不插入。
+  (corfu-preview-current 'insert)
+  ;; 插件默认 'separator：到补全边界且未输入分隔符时退出；nil 从不退出，t 总是退出。
+  (corfu-quit-at-boundary 'separator)
+  ;; 插件默认 'separator：无匹配且未输入分隔符时退出；nil 保持显示，t 总是退出。
+  (corfu-quit-no-match 'separator)
+  ;; 插件默认 ?\s：多词匹配的分隔符；在弹窗内用 M-SPC 插入第一个分隔符。
+  (corfu-separator ?\s)
+  ;; 插件默认 10：弹窗最多显示 10 个候选。
+  (corfu-count 10)
+  ;; 插件默认 2：候选滚动时上下保留的行数；应在 0 到 corfu-count 的一半之间。
+  (corfu-scroll-margin 2)
+  ;; 插件默认 15／100：弹窗宽度范围（字符数）；内容更长时由 Corfu 截断或换行。
+  (corfu-min-width 15)
+  (corfu-max-width 100)
+  ;; 插件默认 0.5／0.5：左右边距，单位是字符宽度；0.25 是滚动条宽度，1 是边框像素。
+  (corfu-left-margin-width 0.5)
+  (corfu-right-margin-width 0.5)
+  (corfu-bar-width 0.25)
+  (corfu-border-width 1)
+  ;; 插件默认 nil：不使用额外的 margin formatter；保持默认。
+  (corfu-margin-formatters nil)
+  ;; 插件默认 nil：唯一完全匹配时不自动插入；可选 'insert、'quit 或 'show。
+  (corfu-on-exact-match nil)
+  ;; 插件默认 'prefix：把输入前缀匹配的候选移到前面；nil 不移动，其他非 nil 只移动完全匹配。
+  (corfu-move-to-front 'prefix)
+  ;; 插件默认 corfu-sort-length-alpha：按长度和字母排序；nil 表示不排序。
+  (corfu-sort-function #'corfu-sort-length-alpha)
+  ;; 插件默认 nil：不覆盖来源自己的排序；设为函数可强制所有来源使用同一排序。
+  (corfu-sort-override-function nil)
+  ;; 插件默认：这些命令执行后仍保持弹窗（符号或正则），逐项保留默认值。
+  (corfu-continue-commands
+   '(ignore universal-argument universal-argument-more
+     digit-argument mwheel-scroll
+     "\\`corfu-" "\\`scroll-other-window"))
+  ;; 插件默认 t：minibuffer 有局部 CAPF 时也启用 Corfu；想完全交给 Vertico 可改为 nil。
+  (global-corfu-minibuffer t)
+  ;; 插件默认首次 2.0 秒、后续 0.5 秒：候选旁文档弹窗的延迟；调小更快，但会增加计算。
+  (corfu-popupinfo-delay '(2.0 . 0.5))
+  ;; 插件默认 10：文档弹窗最多显示 10 行；最大／最小宽度分别是 80／30 字符。
+  (corfu-popupinfo-max-height 10)
+  (corfu-popupinfo-max-width 80)
+  (corfu-popupinfo-min-width 30)
+  ;; 插件默认 1／1：文档弹窗左右边距与最小高度。
+  (corfu-popupinfo-margin-width 1)
+  (corfu-popupinfo-min-height 1)
+  ;; 插件默认 nil／t：切换候选时先隐藏文档；内容变化时自动调整弹窗大小。
+  (corfu-popupinfo-hide nil)
+  (corfu-popupinfo-resize t)
+  ;; 插件默认 (right left vertical)：文档弹窗优先放右侧，其次左侧、下方。
+  (corfu-popupinfo-direction '(right left vertical))
+  ;; 插件默认 10／10：历史中重复候选的提升幅度和衰减速度。
+  (corfu-history-duplicate 10)
+  (corfu-history-decay 10)
+  :config
+  ;; 先定义匹配样式并登记 hook，再启用全局模式；否则启动时已有的缓冲区不会应用 hook。
+  ;; 正文字符串匹配只用 Orderless 的字面多词，不用正则和派发；
+  ;; 文件类别仍走全局的 basic + partial-completion，保证 cape-file 的路径补全。
+  (orderless-define-completion-style orderless-literal-only
+    (orderless-style-dispatchers nil)
+    (orderless-matching-styles '(orderless-literal)))
+  (add-hook 'corfu-mode-hook
+            (lambda ()
+              (setq-local completion-styles '(orderless-literal-only basic))))
+  ;; 全局启用；Corfu 自己不处理只读缓冲区和以空格开头的缓冲区。
+  (global-corfu-mode 1)
+  ;; 候选旁显示文档／签名；需要候选来源提供文档数据。
+  (corfu-popupinfo-mode 1)
+  ;; 记录选过的候选；savehist 已启用，历史会跨会话保存。
+  (corfu-history-mode 1)
+  ;; 插件默认 RET = corfu-insert；本配置删除该条目，让回车回落到当前模式的换行命令。
+  ;; keymap-unset 的第三个参数 t 才真正删除条目；keymap-set 为 nil 会遮住下层绑定。
+  ;; 想恢复回车接受候选，改为 (keymap-set corfu-map "RET" #'corfu-insert)。
+  (keymap-unset corfu-map "RET" t))
+#+end_src
+
+按键只在弹窗显示时生效；弹窗关闭后 =TAB= 仍是缩进，Evil 普通状态键位不变。
+RET 在本配置中不再接受候选：输入到一半想换行时直接按 RET，不会把候选写进正文；
+需要接受候选时按 TAB。=C-n=／=C-p= 与 Vertico 一致，但 Evil 的插入和替换状态默认把它们绑给 Evil 自己的补全命令，
+所以本配置在“统一快捷键配置”里用分发命令接入 Corfu；其余按键是 Corfu 的默认键。
+
+| 快捷键 | 交互命令（M-x 名称） | 作用 |
+|--------+----------------------+------|
+| M-TAB／C-M-i | completion-at-point | 弹窗未打开时手动触发补全；弹窗打开时 M-TAB 变为 corfu-expand |
+| C-n／C-p | corfu-next／corfu-previous | 下一个／上一个候选；本配置在统一快捷键章节接入 Evil 插入／替换状态 |
+| M-n／M-p | corfu-next／corfu-previous | 插件默认的候选移动键 |
+| ↓／↑ | corfu-next／corfu-previous | 插件默认的方向键移动 |
+| TAB | corfu-complete | 弹窗内补全当前候选；弹窗关闭时仍是缩进 |
+| RET | 无（本配置移除 corfu-insert） | 保持换行；接受候选用 TAB；恢复方法见代码块注释 |
+| C-g | corfu-quit | 关闭弹窗，不插入 |
+| M-h | corfu-info-documentation | 查看候选文档（来源提供文档时） |
+| M-g | corfu-info-location | 跳到候选定义位置（来源支持时） |
+| M-SPC | corfu-insert-separator | 插入分隔符，继续多词匹配 |
+
+Corfu 与现有 Orderless 的衔接：minibuffer 继续使用全局的 =orderless= 样式；
+Corfu 缓冲区在 =corfu-mode-hook= 里改用只做字面多词的 =orderless-literal-only=，
+避免在自动补全时执行正则派发。文件类别仍保留 =basic + partial-completion=，
+保证 =cape-file= 的路径补全行为。
+
+**** 补全来源：Cape
+
+Cape 与 Corfu 同为 Daniel Mendler 维护。Corfu 只显示候选，Cape 把常用来源注册成 CAPF：
+
+- =cape-file=：在正文里补文件路径。只有出现 =file:= 前缀，或已输入含 =/= 的路径且父目录存在时才触发；
+  普通单词上下文返回 nil，不会挡住后面的来源。
+- =cape-dabbrev=：从当前缓冲区及同主模式的其他缓冲区里找已经出现过的词。
+
+本配置把两者加入全局 =completion-at-point-functions=。主模式或 Eglot 自己添加的 CAPF
+会排在它们前面，因此语言服务和模式自带补全优先，Cape 作为后备。
+如果某个模式用 =setq-local= 直接替换整个列表，全局加入的 Cape 会被遮住；
+需要在该模式的 hook 里用 =add-hook ... nil t= 本地追加。本机内置模式暂未发现这种写法。
+
+#+begin_src emacs-lisp
+;;; Cape：为 Corfu（以及任何调用 CAPF 的命令）补充候选来源。
+(use-package cape
+  ;; 首次补全时才加载；下面注册的 cape-file／cape-dabbrev 本身带 autoload。
+  :defer t
+  :custom
+  ;; 插件默认 cape-same-mode-buffers：只扫同主模式缓冲区；可改 #'cape-text-buffers 扫所有文本缓冲区。
+  (cape-dabbrev-buffer-function #'cape-same-mode-buffers)
+  ;; 插件默认 nil：路径补全用当前 default-directory；设为字符串或函数可固定到项目目录。
+  (cape-file-directory nil)
+  ;; 插件默认 t：父目录必须存在才给路径候选；nil 时任意前缀都会尝试。
+  (cape-file-directory-must-exist t)
+  ;; 插件默认 "file:"：Org 链接的前缀；也可写成 ("file:" "attachment:") 这样的列表。
+  (cape-file-prefix "file:")
+  :init
+  ;; add-hook 前插；先加 dabbrev、再加 file，最终顺序是 (cape-file cape-dabbrev ...)。
+  ;; cape-file 在非路径上下文返回 nil，不会挡住后面的 dabbrev。
+  (add-hook 'completion-at-point-functions #'cape-dabbrev)
+  (add-hook 'completion-at-point-functions #'cape-file))
+#+end_src
+
+| 变量 | 插件默认 | 当前选择与作用 |
+|------+----------+----------------|
+| cape-dabbrev-buffer-function | cape-same-mode-buffers | 只扫同主模式缓冲区；可改 cape-text-buffers 或自定义函数 |
+| cape-file-directory | nil | 用当前 default-directory；可固定到项目目录 |
+| cape-file-directory-must-exist | t | 父目录必须存在才给路径候选 |
+| cape-file-prefix | "file:" | Org 链接前缀；也可传字符串列表 |
+
+Cape 的 =cape-elisp-block= 可让 Org 源块内直接补 Elisp，本轮不启用；
+需要时在代码块里加一行 =cape-elisp-block= 到同一个 hook 列表。
 
 *** 格式化（暂不启用）
 
@@ -4636,6 +4831,47 @@ evil-collection 的 Dired 适配不绑定 =h= 和 =l=，它们保留 Evil 的字
    "l" #'dired-find-file))    ; Open，打开文件或进入目录
 #+end_src
 
+**** Evil 插入／替换状态：补全候选上下移动
+
+Vertico 在 minibuffer 里通过 remap =next-line=／=previous-line= 让 =C-n=／=C-p= 选候选；
+Corfu 也采用同样的 remap。但 Evil 的插入和替换状态把 =C-n=／=C-p= 绑给了
+=evil-complete-next=／=evil-complete-previous=，而且 Evil 的状态键位优先于 Corfu 的弹窗键位，
+所以默认在这些状态按 =C-n=／=C-p= 不会移动 Corfu 候选。
+
+这里用分发命令统一：Corfu 弹窗可见时调用 =corfu-next=／=corfu-previous=，
+弹窗关闭时仍调用 Evil 原来的补全命令。
+覆盖说明：只改 Evil 插入／替换状态的 =C-n=／=C-p=；普通状态、Emacs 状态和其他模式的键位不变；
+弹窗关闭时 Evil 的补全行为保持原样。
+
+#+begin_src emacs-lisp
+;;; 插入／替换状态 C-n／C-p：Corfu 弹窗可见时选候选，否则保留 Evil 的补全命令。
+(defun liyunfeng/corfu-popup-visible-p ()
+  "Corfu 候选弹窗当前是否可见。"
+  (and (bound-and-true-p corfu-mode)
+       (boundp 'corfu--frame)
+       (let ((frame (symbol-value 'corfu--frame)))
+         (and (frame-live-p frame) (frame-visible-p frame)))))
+
+(defun liyunfeng/corfu-next-or-evil-complete (&optional n)
+  "Corfu 弹窗可见时选择下一个候选，否则执行 Evil 的 C-n 补全。"
+  (interactive "p")
+  (if (liyunfeng/corfu-popup-visible-p)
+      (corfu-next n)
+    (evil-complete-next n)))
+
+(defun liyunfeng/corfu-previous-or-evil-complete (&optional n)
+  "Corfu 弹窗可见时选择上一个候选，否则执行 Evil 的 C-p 补全。"
+  (interactive "p")
+  (if (liyunfeng/corfu-popup-visible-p)
+      (corfu-previous n)
+    (evil-complete-previous n)))
+
+(general-define-key
+ :states '(insert replace)
+ "C-n" #'liyunfeng/corfu-next-or-evil-complete       ; Next candidate，下一个候选
+ "C-p" #'liyunfeng/corfu-previous-or-evil-complete)  ; Previous candidate，上一个候选
+#+end_src
+
 **** Evil 初始状态的可选清单
 
 下面的块参与 tangle，但所有 Lisp 行都以双分号注释，当前不设置任何初始状态。
@@ -4907,6 +5143,7 @@ Org 中把光标放到标题，用 , o TAB（M-x org-cycle RET）切换局部折
 | , b b | consult-buffer | 切换并预览缓冲区 |
 | C-. | embark-act | 当前候选或光标目标动作；菜单内 C-h 查找动作 |
 | M-q（仅候选界面） | vertico-quick-insert | 显示字母标签，按字母把候选填入输入区；覆盖候选界面里的 fill-paragraph |
+| C-n／C-p（仅 Evil 插入／替换状态） | corfu-next／corfu-previous（弹窗可见时），否则 evil-complete-next／previous | Corfu 弹窗内移动候选；弹窗关闭时保留 Evil 原补全命令 |
 | s（仅文本编辑模式的普通状态） / , j j | avy-goto-char-timer | 当前窗口输入字符后按标签跳转；, j j 在任何界面可用 |
 | , j l | avy-goto-line | 当前窗口可见行跳转 |
 | , s s | consult-line | 当前缓冲区全文行搜索与预览 |

@@ -1157,6 +1157,125 @@
   ;; 例如改为 1，可让最外层颜色不参与更深层的循环。
   (rainbow-delimiters-outermost-only-face-count 0))
 
+;;; Corfu：正文缓冲区内的补全弹窗；候选来自 completion-at-point-functions（CAPF）。
+;; 弹窗内按键保持插件默认：M-n／M-p、↑／↓ 移动，TAB 接受候选，C-g 取消，
+;; M-TAB 展开，M-h 看文档，M-g 跳定义，M-SPC 插入分隔符；
+;; RET 在本配置中不参与补全，保留换行（见 :config 的 keymap-unset）；
+;; C-n／C-p 由统一快捷键章节接入 Evil 插入／替换状态。
+(use-package corfu
+  :custom
+  ;; 插件默认 nil：只在手动触发（M-TAB／C-M-i）时弹窗；本配置改为 t，输入时自动显示。
+  ;; 自动补全可能执行候选来源的代码（尤其 elisp-completion-at-point），
+  ;; 打开来源不可信的文件时改回 nil 即可。
+  (corfu-auto t)
+  ;; 插件默认 0.2：自动弹出前的等待秒数；调小更快但更耗性能，不建议设为 0。
+  (corfu-auto-delay 0.2)
+  ;; 插件默认 3：至少输入 3 个字符才自动弹出；源码建议不要低于 2。
+  (corfu-auto-prefix 3)
+  ;; 插件默认 ""：触发字符；设为 "." 或 "/" 可在输入后立即弹出，留空则只按前缀长度判断。
+  (corfu-auto-trigger "")
+  ;; 插件默认：这些命令执行后触发自动补全（符号或正则），逐项保留默认值。
+  (corfu-auto-commands
+   '("self-insert-command\\'" "delete-backward-char\\'" "\\`backward-delete-char"
+     c-electric-colon c-electric-lt-gt c-electric-slash c-scope-operator))
+  ;; 插件默认 nil：候选到头后不循环；改为 t 后 M-n／↓ 会回到第一个候选。
+  (corfu-cycle nil)
+  ;; 插件默认 'valid：有有效候选时预选第一项；也可选 'prompt、'first 或 'directory。
+  (corfu-preselect 'valid)
+  ;; 插件默认 'insert：把当前候选临时插入缓冲区预览；改为 nil 只高亮不插入。
+  (corfu-preview-current 'insert)
+  ;; 插件默认 'separator：到补全边界且未输入分隔符时退出；nil 从不退出，t 总是退出。
+  (corfu-quit-at-boundary 'separator)
+  ;; 插件默认 'separator：无匹配且未输入分隔符时退出；nil 保持显示，t 总是退出。
+  (corfu-quit-no-match 'separator)
+  ;; 插件默认 ?\s：多词匹配的分隔符；在弹窗内用 M-SPC 插入第一个分隔符。
+  (corfu-separator ?\s)
+  ;; 插件默认 10：弹窗最多显示 10 个候选。
+  (corfu-count 10)
+  ;; 插件默认 2：候选滚动时上下保留的行数；应在 0 到 corfu-count 的一半之间。
+  (corfu-scroll-margin 2)
+  ;; 插件默认 15／100：弹窗宽度范围（字符数）；内容更长时由 Corfu 截断或换行。
+  (corfu-min-width 15)
+  (corfu-max-width 100)
+  ;; 插件默认 0.5／0.5：左右边距，单位是字符宽度；0.25 是滚动条宽度，1 是边框像素。
+  (corfu-left-margin-width 0.5)
+  (corfu-right-margin-width 0.5)
+  (corfu-bar-width 0.25)
+  (corfu-border-width 1)
+  ;; 插件默认 nil：不使用额外的 margin formatter；保持默认。
+  (corfu-margin-formatters nil)
+  ;; 插件默认 nil：唯一完全匹配时不自动插入；可选 'insert、'quit 或 'show。
+  (corfu-on-exact-match nil)
+  ;; 插件默认 'prefix：把输入前缀匹配的候选移到前面；nil 不移动，其他非 nil 只移动完全匹配。
+  (corfu-move-to-front 'prefix)
+  ;; 插件默认 corfu-sort-length-alpha：按长度和字母排序；nil 表示不排序。
+  (corfu-sort-function #'corfu-sort-length-alpha)
+  ;; 插件默认 nil：不覆盖来源自己的排序；设为函数可强制所有来源使用同一排序。
+  (corfu-sort-override-function nil)
+  ;; 插件默认：这些命令执行后仍保持弹窗（符号或正则），逐项保留默认值。
+  (corfu-continue-commands
+   '(ignore universal-argument universal-argument-more
+     digit-argument mwheel-scroll
+     "\\`corfu-" "\\`scroll-other-window"))
+  ;; 插件默认 t：minibuffer 有局部 CAPF 时也启用 Corfu；想完全交给 Vertico 可改为 nil。
+  (global-corfu-minibuffer t)
+  ;; 插件默认首次 2.0 秒、后续 0.5 秒：候选旁文档弹窗的延迟；调小更快，但会增加计算。
+  (corfu-popupinfo-delay '(2.0 . 0.5))
+  ;; 插件默认 10：文档弹窗最多显示 10 行；最大／最小宽度分别是 80／30 字符。
+  (corfu-popupinfo-max-height 10)
+  (corfu-popupinfo-max-width 80)
+  (corfu-popupinfo-min-width 30)
+  ;; 插件默认 1／1：文档弹窗左右边距与最小高度。
+  (corfu-popupinfo-margin-width 1)
+  (corfu-popupinfo-min-height 1)
+  ;; 插件默认 nil／t：切换候选时先隐藏文档；内容变化时自动调整弹窗大小。
+  (corfu-popupinfo-hide nil)
+  (corfu-popupinfo-resize t)
+  ;; 插件默认 (right left vertical)：文档弹窗优先放右侧，其次左侧、下方。
+  (corfu-popupinfo-direction '(right left vertical))
+  ;; 插件默认 10／10：历史中重复候选的提升幅度和衰减速度。
+  (corfu-history-duplicate 10)
+  (corfu-history-decay 10)
+  :config
+  ;; 先定义匹配样式并登记 hook，再启用全局模式；否则启动时已有的缓冲区不会应用 hook。
+  ;; 正文字符串匹配只用 Orderless 的字面多词，不用正则和派发；
+  ;; 文件类别仍走全局的 basic + partial-completion，保证 cape-file 的路径补全。
+  (orderless-define-completion-style orderless-literal-only
+    (orderless-style-dispatchers nil)
+    (orderless-matching-styles '(orderless-literal)))
+  (add-hook 'corfu-mode-hook
+            (lambda ()
+              (setq-local completion-styles '(orderless-literal-only basic))))
+  ;; 全局启用；Corfu 自己不处理只读缓冲区和以空格开头的缓冲区。
+  (global-corfu-mode 1)
+  ;; 候选旁显示文档／签名；需要候选来源提供文档数据。
+  (corfu-popupinfo-mode 1)
+  ;; 记录选过的候选；savehist 已启用，历史会跨会话保存。
+  (corfu-history-mode 1)
+  ;; 插件默认 RET = corfu-insert；本配置删除该条目，让回车回落到当前模式的换行命令。
+  ;; keymap-unset 的第三个参数 t 才真正删除条目；keymap-set 为 nil 会遮住下层绑定。
+  ;; 想恢复回车接受候选，改为 (keymap-set corfu-map "RET" #'corfu-insert)。
+  (keymap-unset corfu-map "RET" t))
+
+;;; Cape：为 Corfu（以及任何调用 CAPF 的命令）补充候选来源。
+(use-package cape
+  ;; 首次补全时才加载；下面注册的 cape-file／cape-dabbrev 本身带 autoload。
+  :defer t
+  :custom
+  ;; 插件默认 cape-same-mode-buffers：只扫同主模式缓冲区；可改 #'cape-text-buffers 扫所有文本缓冲区。
+  (cape-dabbrev-buffer-function #'cape-same-mode-buffers)
+  ;; 插件默认 nil：路径补全用当前 default-directory；设为字符串或函数可固定到项目目录。
+  (cape-file-directory nil)
+  ;; 插件默认 t：父目录必须存在才给路径候选；nil 时任意前缀都会尝试。
+  (cape-file-directory-must-exist t)
+  ;; 插件默认 "file:"：Org 链接的前缀；也可写成 ("file:" "attachment:") 这样的列表。
+  (cape-file-prefix "file:")
+  :init
+  ;; add-hook 前插；先加 dabbrev、再加 file，最终顺序是 (cape-file cape-dabbrev ...)。
+  ;; cape-file 在非路径上下文返回 nil，不会挡住后面的 dabbrev。
+  (add-hook 'completion-at-point-functions #'cape-dabbrev)
+  (add-hook 'completion-at-point-functions #'cape-file))
+
 ;;; Transient：Magit 等工具的参数菜单；本机 Emacs 已内置，Magit 的依赖检查仍照常进行。
 (use-package transient
   :ensure nil
@@ -1567,6 +1686,33 @@
    :keymaps 'dired-mode-map
    "h" #'dired-up-directory   ; Up，返回上级目录
    "l" #'dired-find-file))    ; Open，打开文件或进入目录
+
+;;; 插入／替换状态 C-n／C-p：Corfu 弹窗可见时选候选，否则保留 Evil 的补全命令。
+(defun liyunfeng/corfu-popup-visible-p ()
+  "Corfu 候选弹窗当前是否可见。"
+  (and (bound-and-true-p corfu-mode)
+       (boundp 'corfu--frame)
+       (let ((frame (symbol-value 'corfu--frame)))
+         (and (frame-live-p frame) (frame-visible-p frame)))))
+
+(defun liyunfeng/corfu-next-or-evil-complete (&optional n)
+  "Corfu 弹窗可见时选择下一个候选，否则执行 Evil 的 C-n 补全。"
+  (interactive "p")
+  (if (liyunfeng/corfu-popup-visible-p)
+      (corfu-next n)
+    (evil-complete-next n)))
+
+(defun liyunfeng/corfu-previous-or-evil-complete (&optional n)
+  "Corfu 弹窗可见时选择上一个候选，否则执行 Evil 的 C-p 补全。"
+  (interactive "p")
+  (if (liyunfeng/corfu-popup-visible-p)
+      (corfu-previous n)
+    (evil-complete-previous n)))
+
+(general-define-key
+ :states '(insert replace)
+ "C-n" #'liyunfeng/corfu-next-or-evil-complete       ; Next candidate，下一个候选
+ "C-p" #'liyunfeng/corfu-previous-or-evil-complete)  ; Previous candidate，上一个候选
 
 ;;; 可选 Evil 初始状态：以下全为注释，normal/emacs 是示例选择，不是插件默认值。
 ;; 文本与配置编辑：普通状态示例，按 i 开始输入。
