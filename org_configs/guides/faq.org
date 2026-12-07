@@ -29,6 +29,7 @@ Embark 默认动作见 [[file:embark-actions.org][Embark 动作参考]]。
 - [[怎样只在当前缓冲区关闭 Evil 的 o／O 自动缩进][怎样只在当前缓冲区关闭 Evil 的 o／O 自动缩进]]
 - [[候选界面里 C-n／C-p 不再移动候选，变成补全或粘贴切换][候选界面里 C-n／C-p 不再移动候选，变成补全或粘贴切换]]
 - [[M-x 和 , f f 调用的是哪个命令，Consult 替换它们了吗][M-x 和 , f f 调用的是哪个命令，Consult 替换它们了吗]]
+- [[为什么 Windows 下 emacsclient -t／-nw 仍然打开图形界面][为什么 Windows 下 emacsclient -t／-nw 仍然打开图形界面]]
 - [[后续常见问题怎样记录][后续常见问题怎样记录]]
 
 * 进入一个陌生页面，不知道可以按什么键
@@ -332,6 +333,25 @@ Consult 提供的是另一批命令（consult-buffer、consult-line、consult-ri
 插件分层、命令与界面的区别、原生命令与 Consult 命令的对照表，
 统一维护在 [[file:../self_config.org::*命令、界面与增强：谁做了什么][主 Org：命令、界面与增强]]，这里不重复。
 想确认某个按键实际执行什么，用 =C-h k= 再按该键。来源：=init.el= 绑定与源码核对，未做运行验证。
+
+* 为什么 Windows 下 emacsclient -t／-nw 仍然打开图形界面
+
+这是 MS-Windows 原生 Emacs 服务端的固定行为，不是配置或 early-init 关闭了插件。
+本机 Emacs 31.1 的 =server.el= 在收到客户端的 =-tty= 请求后会改写 frame 类型：
+Windows 上如果 Emacs 以 daemon 运行、当前服务端是图形 Emacs，或客户端报告的终端名是 =CONOUT$=，
+请求会被改成 =-window-system=；创建 frame 时，Windows daemon 又直接把 display 设为 =w32=。
+因此 =emacsclient -t=、=-nw=、=--tty= 都会退回到图形 frame。
+源码位置：=server.el= 第 1336–1342 行和第 1432–1438 行。
+Cygwin 构建的 Emacs 不受这段限制，但它是另一套构建和安装，不能和这份 MSYS2 配置直接混用。
+
+想用终端界面，有两条路：
+
+1. 不经过 daemon，直接在终端运行 =emacs -nw=；每次启动都会重新加载配置。
+2. 需要反复进出时，在终端复用器（例如 tmux）里只启动一次 =emacs -nw=，
+   之后 attach／detach；它保持同一个终端会话，不是 daemon 的多 frame。
+
+已验证范围：只按本机 Emacs 31.1 的 server.el 源码核对；用户反馈的“仍然打开 GUI”
+与源码行为一致，没有另外在终端里运行 =-t= 复现。
 
 * 后续常见问题怎样记录
 

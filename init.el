@@ -1056,6 +1056,26 @@
                         (buffer-list)))
     (dashboard-open)))
 
+(defun liyunfeng/dashboard-on-client-frame ()
+  "daemon 下重新进入且没有文件时，在新 client frame 中打开 Dashboard。"
+  (let ((frame (selected-frame)))
+    ;; 等本次 client 请求处理完（文件访问与窗口切换完成后）再判断，避免在文件 frame 上误开。
+    (run-at-time
+     0 nil
+     (lambda (frame)
+       (when (and (frame-live-p frame)
+                  (daemonp)
+                  (= (length (seq-remove (lambda (other)
+                                           (eq other terminal-frame))
+                                         (frame-list)))
+                     1)
+                  (equal (buffer-name
+                          (window-buffer (frame-selected-window frame)))
+                         "*scratch*"))
+         (with-selected-frame frame
+           (dashboard-open))))
+     frame)))
+
 (use-package dashboard
   :demand t                           ; 启动时加载并注册入口；安装仍由 use-package 处理。
   :custom
@@ -1120,6 +1140,9 @@
   :config
   ;; 不使用 dashboard-setup-startup-hook：它会跳过带 --init-directory 等参数的启动。
   (add-hook 'emacs-startup-hook #'liyunfeng/dashboard-on-startup)
+  ;; server.el 可能晚于本段加载；after-load 确保 daemon 启动服务后再登记 client frame 入口。
+  (with-eval-after-load 'server
+    (add-hook 'server-after-make-frame-hook #'liyunfeng/dashboard-on-client-frame))
   ;; 窗口大小改变时重新排版，沿用插件提供的函数，不执行整个初始化流程。
   (add-hook 'window-size-change-functions #'dashboard-resize-on-hook))
 

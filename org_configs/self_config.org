@@ -20,6 +20,7 @@
   - [[跨平台迁移][跨平台迁移]]
   - [[故障排查入口][故障排查入口]]
 - [[基础环境与软件包][基础环境与软件包]]
+  - [[启动前设置：early-init][启动前设置：early-init]]
   - [[配置入口][配置入口]]
   - [[文本编码与换行][文本编码与换行]]
   - [[Custom 独立保存][Custom 独立保存]]
@@ -132,9 +133,10 @@
 
 ** 配置生成
 
-本文件是配置源文件，Emacs Lisp 代码块会生成到仓库根目录的 =init.el=。
-生成路径相对于本 Org 文件，因此 =../init.el= 指向上一级目录。
-请修改本文件，再重新生成，不要直接修改生成的 =init.el=。
+本文件是配置源文件，Emacs Lisp 代码块按块上的 =:tangle= 参数生成：
+默认目标是仓库根目录的 =init.el=，启动前设置节单独生成 =early-init.el=。
+生成路径相对于本 Org 文件，因此 =../init.el= 和 =../early-init.el= 都指向上一级目录。
+请修改本文件，再重新生成，不要直接修改生成的 =init.el= 或 =early-init.el=。
 本配置不提供依赖固定 Org 文件名的生成函数。以后将文件改名为 self.org 等名称，
 只要头部的相对生成路径仍正确，就可在该文件中直接调用 org-babel-tangle。
 如果移动文件到其他目录，需要同步调整头部的 :tangle 路径；命令行示例中的源文件路径也需更新。
@@ -146,6 +148,9 @@
 | 保存 Org；toc-org 更新目录             | Org 文件及其中的目录链接         | 不会自动生成或加载 init.el |
 | C-c C-v t；org-babel-tangle             | 按代码块顺序生成 init.el         | 不会自动加载新配置         |
 | 重启 Emacs；或按需 load-file           | 执行 init.el，应用配置           | 不会修改 Org 源文件        |
+
+启动前设置节的代码块通过块上的 =:tangle ../early-init.el= 覆盖头部默认值，
+生成独立的 early-init.el；它不并入 init.el，也不由 init.el 代为加载。
 
 日常维护顺序：修改 Org → 保存 → 生成 → 检查差异 → 重启验证。
 所有配置改动以本 Org 文件为源头，init.el 仅通过 tangle 更新，不手工维护两份代码。
@@ -180,7 +185,8 @@ emacs -Q --batch --load org --eval '(let ((coding-system-for-write (quote utf-8-
 | 代码块内 C-c C-c              | 通常执行当前代码块，与生成 init.el 不同                  |
 | C-c C-v t                     | 提取代码生成文件，不执行这些 Lisp 表达式                 |
 
-本文件通过 =header-args:emacs-lisp :tangle ../init.el= 指定生成位置。
+本文件通过 =header-args:emacs-lisp :tangle ../init.el= 指定默认生成位置；
+启动前设置节的代码块用块上的 =:tangle ../early-init.el= 覆盖它，生成独立文件。
 生成时按源文件中代码块的出现顺序拼接，因此移动代码块也可能改变初始化顺序。
 标为说明示例的代码块不要当作已经启用的配置；是否参与生成，以块上的参数为准。
 
@@ -293,8 +299,9 @@ Esc 增加全局退出后备，保留 Evil 状态键位和 C-g；fringe 宽度�
 四个入口统一为 liyunfeng/ 交互命令，并提供 Marginalia 可读取的中文帮助。
 Evil 使用 C-u 向上半屏，保留 C-i 跳转和 j/k 实际行移动；初始状态清单仅以注释提供。
 左侧启用相对行号，当前行保留绝对行号；状态栏启用行列位置；Org 保留行号和当前行高亮。
-Dashboard 已配置五类列表、内置横幅、导航按钮、居中布局及页脚；本机尚未安装，待启动验证。
+Dashboard 已配置五类列表、内置横幅、导航按钮、居中布局及页脚；本机已安装，daemon 下重新进入时的启动页规则待重启验证。
 启动完成输出耗时与 GC 快照；ESUP 保留默认不生成的可选示例，不参与正常启动分析。
+新增 early-init.el，由 Org 的“启动前设置”节单独生成；实际提速效果待重启对比。
 目录章节编号扩展已取消，保留 toc-org 原生无序目录。
 本轮新增了界面、字体、主题、状态栏和可选装饰配置，并重新生成 init.el；
 没有加载新配置、安装或编译插件，也没有进行图形／终端交互验证。
@@ -325,8 +332,9 @@ Dashboard 已配置五类列表、内置横幅、导航按钮、居中布局及�
 | General 与统一键位          | 已配置   | 逗号 leader，备用 C-c ,；集中在个人配置最后         |
 | 窗口、布局恢复与退出         | 已配置   | 内置 Winner 与基础操作；等待手动验证               |
 | 启动耗时与 GC 报告           | 已配置   | 启动 hook 输出快照，不改变 GC 策略或启动页面       |
+| early-init 启动前设置        | 已配置   | 关闭包自动激活；启动期放宽 GC／文件名处理，结束恢复 |
 | ESUP 启动性能分析            | 暂不启用 | :tangle no；启用并安装后手动分析，启动不运行       |
-| Dashboard 起始页            | 已配置   | 无文件普通启动；复用历史与项目，待安装和交互验证     |
+| Dashboard 起始页            | 已配置   | 无文件普通启动；daemon 下首个无文件 frame 也打开；待重启验证 |
 | 格式化                       | 暂不启用 | 只记录需求                                        |
 | 带 :tangle no 的演示代码     | 说明示例 | 不写入 init.el；仍可能手动执行                     |
 
@@ -378,7 +386,63 @@ GPG 先查看实际可执行文件和错误路径；本机 MSYS2 路径问题的
 
 * 基础环境与软件包
 
-本章配置启动入口、网络和包管理，必须先于功能插件执行。
+本章配置启动前设置、启动入口、网络和包管理，必须先于功能插件执行。
+
+** 启动前设置：early-init
+
+=early-init.el= 是 Emacs 在 =init.el= 之前读取的独立文件，用于软件包系统激活和
+图形界面初始化之前就需要生效的设置。它和 =init.el= 是两个文件：生成时由本节代码块
+上的 =:tangle= 参数单独写出，加载时也由 Emacs 依次读取，不互相合并。
+本节因此继续在 Org 中维护，不在仓库里手工编辑生成结果。
+
+这里只处理两件启动期事项：
+
+1. 关闭软件包的自动激活。=package-enable-at-startup= 的内置默认值是 =t=：
+   Emacs 会在读取 =init.el= 之前按默认目录激活插件。本配置在 =init.el= 中先设置
+   自己的 =package-user-dir=，再显式调用 =package-initialize=；关闭自动激活可以
+   避免同一批插件被激活两次。若以后删除 =init.el= 中的显式调用，应同时把这里改回 =t=。
+2. 在加载配置期间临时放宽垃圾回收并跳过文件名处理函数。加载大量 Lisp 时，
+   这两项可以减少垃圾回收和文件名匹配造成的停顿；初始化完成后恢复启动前的原值，
+   不改变日常运行时的行为。
+
+#+begin_src emacs-lisp :tangle ../early-init.el
+;;; early-init.el --- 启动前设置（由 Org 生成） -*- lexical-binding: t; -*-
+;; 本文件由 org_configs/self_config.org 生成；请修改 Org 源文件，不要直接改本文件。
+
+;;; 软件包激活
+;; 内置默认 t：Emacs 在读取 init.el 之前按默认目录激活软件包。
+;; 本配置选择 nil：init.el 设置 package-user-dir 后显式调用 package-initialize，
+;; 避免同一批插件被激活两次。删除 init.el 中的显式调用时，应把这里改回 t。
+(setq package-enable-at-startup nil)
+
+;;; 启动期垃圾回收与文件名处理
+;; 先保存启动前的值；只改当前 Emacs 进程，初始化结束后恢复，不写入系统环境。
+(defconst my/early-init-gc-cons-threshold gc-cons-threshold
+  "启动前 gc-cons-threshold 的原值；内置默认 800000 字节。")
+
+(defconst my/early-init-file-name-handler-alist file-name-handler-alist
+  "启动前 file-name-handler-alist 的原值；本机 Emacs 31.1 为 4 个处理函数。")
+
+;; 内置默认 800000 字节（约 0.8 MB）；启动期改为最大值，基本关闭阈值触发。
+(setq gc-cons-threshold most-positive-fixnum)
+
+;; 加载配置期间清空，减少文件名处理开销。
+;; 恢复时保留 init.el 加载期间新注册的处理函数，再补回原有条目，避免丢失 epa-file 等。
+(setq file-name-handler-alist nil)
+
+(defun my/early-init-restore ()
+  "恢复启动期临时修改的垃圾回收与文件名处理设置。"
+  (setq gc-cons-threshold my/early-init-gc-cons-threshold
+        file-name-handler-alist
+        (append file-name-handler-alist my/early-init-file-name-handler-alist)))
+
+;; after-init-hook 在 init.el 执行完毕后运行；普通启动与 daemon 启动都适用。
+(add-hook 'after-init-hook #'my/early-init-restore)
+#+end_src
+
+生成后可以在运行中的 Emacs 里用 =M-: (bound-and-true-p package-enable-at-startup) RET=
+确认自动激活已关闭；实际启动耗时是否改善，以重启后的
+[[*启动耗时与 GC 次数][启动统计]]为准，不把本节的原理说明当成已测得的加速结果。
 
 ** 配置入口
 
@@ -750,6 +814,7 @@ which-key 使用内置版本。Consult 等后续插件仍未声明，不会因�
 配置文档
 ├─ 使用与维护：生成、导航、迁移
 ├─ 基础环境与软件包：代理、ELPA、GPG、use-package
+├─ early-init：启动前设置（包自动激活关闭、启动期 GC 与文件名处理）
 ├─ 配置关系总览
 └─ 个人配置
    ├─ 界面与显示：平台检测、字体、主题、状态栏和可选装饰
@@ -3438,7 +3503,9 @@ dashboard-set-init-info 不再是当前开关，改用 dashboard-startupify-list
 
 无文件启动时自动打开；如果启动后已有文件缓冲区，不抢占文件窗口。
 本配置自己的启动入口兼容 --init-directory 等参数，不使用上游会跳过所有带参数启动的 hook。
-daemon 不主动显示页面，emacsclient 创建窗口后可手动调用；不全局设置 initial-buffer-choice。
+daemon 启动时不显示页面；所有 client frame 关闭后重新创建的第一个 frame 如果没有文件参数，
+会通过 server-after-make-frame-hook 自动打开 Dashboard；已有其他 frame 或带文件启动时不抢占。
+不全局设置 initial-buffer-choice。
 原生欢迎页继续关闭，*scratch* 仍可访问，不因增加起始页而删除。
 
 随时用 =M-x dashboard-open RET= 打开或刷新 =*my dashboard*=，也可
@@ -3572,6 +3639,26 @@ Dashboard 的图标大小：nerd-icons 把状态栏用的缩放倍数（=nerd-ic
                         (buffer-list)))
     (dashboard-open)))
 
+(defun liyunfeng/dashboard-on-client-frame ()
+  "daemon 下重新进入且没有文件时，在新 client frame 中打开 Dashboard。"
+  (let ((frame (selected-frame)))
+    ;; 等本次 client 请求处理完（文件访问与窗口切换完成后）再判断，避免在文件 frame 上误开。
+    (run-at-time
+     0 nil
+     (lambda (frame)
+       (when (and (frame-live-p frame)
+                  (daemonp)
+                  (= (length (seq-remove (lambda (other)
+                                           (eq other terminal-frame))
+                                         (frame-list)))
+                     1)
+                  (equal (buffer-name
+                          (window-buffer (frame-selected-window frame)))
+                         "*scratch*"))
+         (with-selected-frame frame
+           (dashboard-open))))
+     frame)))
+
 (use-package dashboard
   :demand t                           ; 启动时加载并注册入口；安装仍由 use-package 处理。
   :custom
@@ -3636,9 +3723,16 @@ Dashboard 的图标大小：nerd-icons 把状态栏用的缩放倍数（=nerd-ic
   :config
   ;; 不使用 dashboard-setup-startup-hook：它会跳过带 --init-directory 等参数的启动。
   (add-hook 'emacs-startup-hook #'liyunfeng/dashboard-on-startup)
+  ;; server.el 可能晚于本段加载；after-load 确保 daemon 启动服务后再登记 client frame 入口。
+  (with-eval-after-load 'server
+    (add-hook 'server-after-make-frame-hook #'liyunfeng/dashboard-on-client-frame))
   ;; 窗口大小改变时重新排版，沿用插件提供的函数，不执行整个初始化流程。
   (add-hook 'window-size-change-functions #'dashboard-resize-on-hook))
 #+end_src
+
+daemon 下的判断等该 frame 的 client 请求处理完才进行：只有它是当前唯一的 client frame，
+且窗口最终仍显示 *scratch*（没有文件参数）时才打开 Dashboard。带文件的 emacsclient -c
+会把窗口切到目标文件，因此不会覆盖；普通启动仍走上面的 emacs-startup-hook。
 
 **** 横幅图片优化：M-x liyunfeng/optimize-dashboard-banners
 
