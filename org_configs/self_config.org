@@ -224,6 +224,14 @@ noweb 的名称来源、替换原理和修改步骤另见
 生成时按源文件中代码块的出现顺序拼接，因此移动代码块也可能改变初始化顺序。
 标为说明示例的代码块不要当作已经启用的配置；是否参与生成，以块上的参数为准。
 
+本配置在 Org 外观设置里选择 =org-src-preserve-indentation= 为 =t=：内置默认是 =nil=，
+此时用 =C-c '= 编辑代码块后写回（或整理块时）会去掉公共缩进，再按
+=org-src-content-indentation=（默认 2）整体加 2 个空格；选择 =t= 后写回时原样保留
+块内缩进，不再整体多出 2 个空格。普通保存 =C-x C-s= 不会重排代码块缩进，Evil 也不是原因。
+这个变量只管理 Org 对代码块外层空白的处理，不改变 python-mode 等语言模式内部的
+TAB／自动缩进规则，也不影响 Python 的相对缩进；需要临时改回默认时把该值设为 =nil=。
+原因与复现说明见 [[file:guides/faq.org::*用 C-c ' 编辑代码块后为什么多出 2 个空格][常见问题：代码块编辑后的 2 空格]]。
+
 ** 目录与大纲导航
 
 Org 原生支持按标题组织内容，不需要目录插件。本文件设置了
@@ -1530,7 +1538,12 @@ org-modern 与 =org-indent-mode= 有冲突：开启缩进模式时，隐藏前�
   ;; 内置默认 nil：折叠标题后的省略号使用 "..."；可改为 " ▾" 等字符串。
   (org-ellipsis nil)
   ;; 内置默认 nil：打开文件时不自动显示图片；改为 t 则自动内联显示 [[file:x.png]] 图片。
-  (org-startup-with-inline-images nil))
+  (org-startup-with-inline-images nil)
+  ;; 源码块缩进：内置默认 nil，C-c ' 写回或整理块时先去公共缩进，
+  ;; 再按 org-src-content-indentation（默认 2）把整块统一缩进 2 空格；
+  ;; 本配置选择 t：保留块内原有缩进，写回时不再整体加 2 空格。
+  ;; 只影响 Org 对代码块外层空白的处理，不改变 python-mode 等语言模式的 TAB 缩进规则。
+  (org-src-preserve-indentation t))
 
 (use-package org-modern
   ;; :hook 在每个 Org 缓冲区启用美化；agenda 视图本配置未使用，不添加 org-modern-agenda。

@@ -376,7 +376,12 @@
   ;; 内置默认 nil：折叠标题后的省略号使用 "..."；可改为 " ▾" 等字符串。
   (org-ellipsis nil)
   ;; 内置默认 nil：打开文件时不自动显示图片；改为 t 则自动内联显示 [[file:x.png]] 图片。
-  (org-startup-with-inline-images nil))
+  (org-startup-with-inline-images nil)
+  ;; 源码块缩进：内置默认 nil，C-c ' 写回或整理块时先去公共缩进，
+  ;; 再按 org-src-content-indentation（默认 2）把整块统一缩进 2 空格；
+  ;; 本配置选择 t：保留块内原有缩进，写回时不再整体加 2 空格。
+  ;; 只影响 Org 对代码块外层空白的处理，不改变 python-mode 等语言模式的 TAB 缩进规则。
+  (org-src-preserve-indentation t))
 
 (use-package org-modern
   ;; :hook 在每个 Org 缓冲区启用美化；agenda 视图本配置未使用，不添加 org-modern-agenda。

@@ -32,6 +32,7 @@ Embark 默认动作见 [[file:embark-actions.org][Embark 动作参考]]。
 - [[为什么 Windows 下 emacsclient -t／-nw 仍然打开图形界面][为什么 Windows 下 emacsclient -t／-nw 仍然打开图形界面]]
 - [[自定义前缀的 noweb 是什么，怎样修改][自定义前缀的 noweb 是什么，怎样修改]]
 - [[怎样像 Vim 一样用 :wa 和 :wq 保存或退出][怎样像 Vim 一样用 :wa 和 :wq 保存或退出]]
+- [[用 C-c ' 编辑代码块后为什么多出 2 个空格][用 C-c ' 编辑代码块后为什么多出 2 个空格]]
 - [[后续常见问题怎样记录][后续常见问题怎样记录]]
 
 * 进入一个陌生页面，不知道可以按什么键
@@ -452,6 +453,30 @@ general 的键位定义绑定的是 Emacs 交互命令（可用 =M-x= 调用的�
 =evil-write-all=、=evil-save-and-close=、=evil-save-and-quit=。
 已在 batch 中用临时文件调用验证 =evil-write-all= 保存两个修改缓冲区、
 =evil-save-and-close= 保存当前缓冲区并关闭窗口；未在图形 Emacs 中实际按键验证。
+
+* 用 C-c ' 编辑代码块后为什么多出 2 个空格
+
+适用于 Org 源文件中的 =#+begin_src ... #+end_src= 代码块。不是 Evil 导致的，也不是普通保存
+=C-x C-s= 导致的，而是 Org 自身的代码块缩进管理：
+
+- =org-src-preserve-indentation= 内置默认 =nil=；
+- =org-src-content-indentation= 内置默认 =2=。
+
+当用 =C-c '=（=M-x org-edit-special=）进入代码块编辑缓冲区，再按 =C-c '=
+（=M-x org-edit-src-exit=）写回 Org 时，Org 会先去掉块内所有行的公共缩进，再按
+=org-src-content-indentation= 把整块统一缩进 2 个空格。于是顶格的代码块内容在源文件里
+整体向右移 2 格；它每次都先去掉公共缩进再加 2，所以不会越编辑越深，内部的相对缩进
+（包括 Python 的缩进层级）仍然保留。显式执行整理代码块的操作也会触发这一规则。
+
+本配置在 Org 外观设置里选择 =(setq org-src-preserve-indentation t)=，
+因此现在 =C-c '= 写回时原样保留块内缩进，不再自动加 2 个空格。这个变量只管 Org
+对代码块外层空白的处理，不改变 python-mode 等语言模式内部的 TAB／自动缩进规则，
+也不影响按 Tab 在代码块里正常编辑 Python。普通保存 Org 文件也不会重排代码块。
+若临时想恢复默认行为，把该变量设为 =nil= 即可；tangle 会去掉代码块公共缩进，
+所以即使未设置该变量，生成的代码内容通常也不受这 2 个空格影响。
+
+已在本机 Emacs 31.1 / Org 9.8.7 的 =emacs -Q= 环境分别用 Lisp 和 Python 代码块复现：
+默认设置下 C-c ' 写回后整块多 2 个空格，设为 =t= 后缩进不变；未在图形 Emacs 中做按键验证。
 
 * 后续常见问题怎样记录
 
