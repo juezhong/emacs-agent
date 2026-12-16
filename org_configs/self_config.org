@@ -4237,6 +4237,18 @@ Buffer 是打开的内容，Frame 是操作系统中的 Emacs 窗口。关闭 Wi
 方向切换统一使用 =, w h/j/k/l=，与原生 Evil 的 =C-w h/j/k/l= 对应。
 左右并排是 vertical split，上下堆叠是 horizontal split。
 
+类似 Vim 的保存操作放在同一窗口分组：=, w a=（evil-write-all）保存所有已修改且可写的
+文件缓冲区，不逐个询问，跳过只读缓冲区；=, w q=（evil-save-and-close）保存当前缓冲区
+并关闭当前窗口，只保存当前文件，类似 Vim 的 :wq。原来的 =, f S=（save-some-buffers）
+仍逐个询问，适合需要选择性保存时使用；=, p s= 只处理当前项目。
+Evil 的普通状态还可以直接按 =:= 进入 ex 命令行：=:wa= 或 =:wall= 调用 evil-write-all，
+=:wq= 调用 evil-save-and-close，=:x= 只在已修改时保存后关闭，=:wqa= 保存所有并退出，
+=:qa= 退出所有窗口。它们由 Evil 1.15.0 提供，不需要另外定义 ex 命令；
+插入状态和 Emacs 状态按 =:= 仍是输入字符，不进入 ex 命令行。
+=:wq= 的关闭动作沿用 evil-quit，和 =, q q= 一样按当前窗口、Frame 或会话情况退出。
+完整对照表和 general 为什么绑定命令而不是 ex 名称，见
+[[file:guides/faq.org::*怎样像 Vim 一样用 :wa 和 :wq 保存或退出][常见问题：:wa 与 :wq]]。
+
 *** Winner 布局历史与最大化恢复
 
 Winner 是 Emacs 内置的窗口布局历史，不需要安装第三方包。
@@ -4602,7 +4614,10 @@ General 不会自动启用 which-key，也不代替插件本身。
     "m" '("最大化或恢复" . <<ns>>/toggle-window-maximize)  ; Maximize，最大化或恢复
     "u" '("撤销布局变化" . winner-undo)                ; Undo，恢复窗口布局
     "r" '("重做布局变化" . winner-redo)                ; Redo，重做窗口布局
-    "=" '("均衡窗口大小" . balance-windows))           ; Balance，均衡窗口大小
+    "=" '("均衡窗口大小" . balance-windows)            ; Balance，均衡窗口大小
+    "a" '("保存所有文件" . evil-write-all)             ; Write all，保存所有修改的文件
+    "q" '("保存并关闭" . evil-save-and-close)          ; Write quit，保存当前文件并关闭窗口
+  )
 
   ;; Quit：退出；Q 按用户选择提供强制退出，跳过常规保存询问。
   (general-def <<ns>>/quit-map
@@ -5180,6 +5195,8 @@ Org 中把光标放到标题，用 , o TAB（M-x org-cycle RET）切换局部折
 | , w c | delete-window | 关闭当前窗口，保留缓冲区 |
 | , w o | delete-other-windows | 只保留当前窗口 |
 | , w m | liyunfeng/toggle-window-maximize | 最大化当前窗口或恢复布局 |
+| , w a | evil-write-all | 保存所有修改的文件缓冲区，不逐个询问 |
+| , w q | evil-save-and-close | 保存当前缓冲区并关闭窗口，类似 Vim :wq |
 | , q q | evil-quit | 关闭当前窗口、帧或退出，取决于当前会话 |
 | , q a | save-buffers-kill-terminal | 按保存确认流程退出当前终端会话 |
 | , q Q | kill-emacs | 强制退出进程，不逐文件询问保存 |

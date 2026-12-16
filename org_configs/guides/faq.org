@@ -31,6 +31,7 @@ Embark 默认动作见 [[file:embark-actions.org][Embark 动作参考]]。
 - [[M-x 和 , f f 调用的是哪个命令，Consult 替换它们了吗][M-x 和 , f f 调用的是哪个命令，Consult 替换它们了吗]]
 - [[为什么 Windows 下 emacsclient -t／-nw 仍然打开图形界面][为什么 Windows 下 emacsclient -t／-nw 仍然打开图形界面]]
 - [[自定义前缀的 noweb 是什么，怎样修改][自定义前缀的 noweb 是什么，怎样修改]]
+- [[怎样像 Vim 一样用 :wa 和 :wq 保存或退出][怎样像 Vim 一样用 :wa 和 :wq 保存或退出]]
 - [[后续常见问题怎样记录][后续常见问题怎样记录]]
 
 * 进入一个陌生页面，不知道可以按什么键
@@ -406,6 +407,51 @@ noweb 最早是文学编程（literate programming）工具 noweb 的名字。�
 
 以上 noweb 展开规则与默认分隔符按本机 Emacs 31.1 的 Org 9.8.7 源码核对，
 配置改动已 tangle 并做静态检查，尚未加载运行验证。
+
+* 怎样像 Vim 一样用 :wa 和 :wq 保存或退出
+
+适用于 Evil 普通状态的 ex 命令行和本配置的 leader 按键。按本机 Evil 1.15.0 源码核对：
+=evil-maps.el= 已用 =evil-ex-define-cmd= 注册这些 ex 命令，不需要自己定义：
+
+| ex 命令 | 映射到的交互命令 | 作用 |
+|---------+------------------+------|
+| =:wa=、=:wall= | evil-write-all | 保存所有可写的文件缓冲区，不逐个询问 |
+| =:wq= | evil-save-and-close | 保存当前缓冲区并关闭当前窗口 |
+| =:x=、=:xit= | evil-save-modified-and-close | 仅在当前缓冲区已修改时保存，再关闭窗口 |
+| =:wqa= | evil-save-and-quit | 保存所有文件缓冲区并退出 Emacs |
+| =:q= | evil-quit | 关闭当前窗口；只有一个窗口时按会话关闭 Frame／客户端／Emacs |
+| =:qa= | evil-quit-all | 询问保存后退出 Emacs |
+
+在本配置的窗口分组里也绑定了对应入口：
+
+| 快捷键 | 交互命令（M-x 名称） | 作用 |
+|--------+----------------------+------|
+| , w a | evil-write-all | 同 =:wa=，保存所有修改的文件，不逐个询问 |
+| , w q | evil-save-and-close | 同 =:wq=，只保存当前缓冲区并关闭窗口 |
+
+** 直接输入 :wa 的步骤
+
+1. 先回到 Evil 普通状态（插入状态里按 =:= 只是输入字符）。
+2. 按 =:= 进入 ex 命令行，输入 =wa= 或 =wq=，按 RET 执行；输入框里未输完可按 C-g 取消。
+3. =:wa= 会跳过只读缓冲区；=:wq= 只保存当前缓冲区，其他已修改缓冲区不会被一起保存。
+   当前缓冲区没有关联文件时，=evil-write= 会提示先指定文件名，不会执行关闭。
+4. =:wq= 的关闭动作沿用 evil-quit：多窗口时只关闭当前窗口，最后一个窗口时才按会话情况退出。
+
+** 为什么 general 里不能直接写 :wa
+
+general 的键位定义绑定的是 Emacs 交互命令（可用 =M-x= 调用的命令函数）或 keymap，
+不是 Evil ex 命令的字符串。=:wa= 只是 Evil ex 命令行里注册的名字，Evil 收到 =:wa= 后
+再分派到 =evil-write-all=；=:wq= 同理分派到 =evil-save-and-close=。
+这两个函数都由 =evil-define-command= 定义，是正常可交互命令，所以既能用 =M-x= 调用，
+也能直接写进 general 的 leader 绑定。没有必要包装成一个先拼 =:wa= 再交给 Evil ex 解析的命令。
+原来的 =save-some-buffers= 是 Emacs 内置命令，默认逐个询问是否保存；=evil-write-all=
+内部调用 =(save-some-buffers t ...)=，不逐个询问，这也是它更接近 Vim =:wa= 的原因。
+它不会处理只读缓冲区；需要确认每个文件时仍用 =, f S=（=save-some-buffers=）。
+
+源码位置：=evil-maps.el= 第 476、511、515–517 行；=evil-commands.el= 中的
+=evil-write-all=、=evil-save-and-close=、=evil-save-and-quit=。
+已在 batch 中用临时文件调用验证 =evil-write-all= 保存两个修改缓冲区、
+=evil-save-and-close= 保存当前缓冲区并关闭窗口；未在图形 Emacs 中实际按键验证。
 
 * 后续常见问题怎样记录
 

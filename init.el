@@ -1465,7 +1465,10 @@
     "m" '("最大化或恢复" . liyunfeng/toggle-window-maximize)  ; Maximize，最大化或恢复
     "u" '("撤销布局变化" . winner-undo)                ; Undo，恢复窗口布局
     "r" '("重做布局变化" . winner-redo)                ; Redo，重做窗口布局
-    "=" '("均衡窗口大小" . balance-windows))           ; Balance，均衡窗口大小
+    "=" '("均衡窗口大小" . balance-windows)            ; Balance，均衡窗口大小
+    "a" '("保存所有文件" . evil-write-all)             ; Write all，保存所有修改的文件
+    "q" '("保存并关闭" . evil-save-and-close)          ; Write quit，保存当前文件并关闭窗口
+  )
 
   ;; Quit：退出；Q 按用户选择提供强制退出，跳过常规保存询问。
   (general-def liyunfeng/quit-map
