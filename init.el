@@ -6,7 +6,7 @@
 ;;; 基础入口
 
 ;; 平台识别先于包管理与状态路径执行；GUI 检测仍在后面的界面章节。
-(defconst my/platform
+(defconst liyunfeng/platform
   (cond
    ((eq system-type 'windows-nt) 'windows)
    ((eq system-type 'gnu/linux) 'linux)
@@ -16,37 +16,37 @@
 
 ;; WORK PC 本机标识：当前 system-name 为 DESKTOP-QIGH8CJ，避免误作用于其他 Windows 电脑。
 ;; 电脑改名时修改这里；其他机器不应仅因为同为 Windows 就启用这些特例。
-(defconst my/work-pc-p
-  (and (eq my/platform 'windows)
+(defconst liyunfeng/work-pc-p
+  (and (eq liyunfeng/platform 'windows)
        (string-equal (upcase (system-name)) "DESKTOP-QIGH8CJ"))
   "当前是否为需要 HOME 与 GPG 兼容处理的 WORK PC。")
 
 ;; 本机选项，不是跨平台默认家目录；必须在本章改值，晚于此处的 Custom 加载不能追溯初始化。
-(defvar my/work-pc-home-directory "D:/Software/Msys2/home/HP/"
-  "WORK PC 的统一 HOME；只在 my/work-pc-p 为非 nil 时使用。")
+(defvar liyunfeng/work-pc-home-directory "D:/Software/Msys2/home/HP/"
+  "WORK PC 的统一 HOME；只在 liyunfeng/work-pc-p 为非 nil 时使用。")
 
-(when my/work-pc-p
-  (unless (file-directory-p my/work-pc-home-directory)
-    (error "WORK PC home directory not found: %s" my/work-pc-home-directory))
+(when liyunfeng/work-pc-p
+  (unless (file-directory-p liyunfeng/work-pc-home-directory)
+    (error "WORK PC home directory not found: %s" liyunfeng/work-pc-home-directory))
   ;; 尽早改变本 Emacs 进程及之后启动的子进程环境，不修改 Windows 系统环境。
   ;; 不能回溯改变已经发生的 init.el 搜索；现有 AppData 目录链接仍是有效启动入口。
-  (setenv "HOME" (directory-file-name my/work-pc-home-directory))
+  (setenv "HOME" (directory-file-name liyunfeng/work-pc-home-directory))
   ;; 清除之前按旧 HOME 生成的文件名缩写缓存，使后续 ~ 显示采用新家目录。
   (setq abbreviated-home-dir nil))
 
 ;; 以 init.el 所在目录为根；WORK PC 解析目录链接，避免 AppData 与真实路径混用。
 ;; Linux/macOS 保持原有路径选择，不重写其 HOME 或用户配置目录。
-(defconst my/config-directory
+(defconst liyunfeng/config-directory
   (let ((directory (file-name-directory (or load-file-name user-init-file))))
-    (if my/work-pc-p
+    (if liyunfeng/work-pc-p
         (file-name-as-directory (file-truename directory))
       directory))
   "保存本配置生成的 init.el 的目录。")
 
-(when my/work-pc-p
+(when liyunfeng/work-pc-p
   ;; 仅统一后续功能使用的配置目录；不会重选或重新加载本次 init.el。
   ;; 不修改 user-init-file，它保留本次启动实际采用的入口路径，便于排查。
-  (setq user-emacs-directory my/config-directory))
+  (setq user-emacs-directory liyunfeng/config-directory))
 
 ;; 等命令行文件参数处理完成后，再统一起始页面目录；不破坏相对文件参数的解析基准。
 (defun liyunfeng/work-pc-start-directory ()
@@ -55,9 +55,9 @@
     (when-let* ((buffer (get-buffer name)))
       (with-current-buffer buffer
         (unless buffer-file-name
-          (setq default-directory (file-name-as-directory my/work-pc-home-directory)))))))
+          (setq default-directory (file-name-as-directory liyunfeng/work-pc-home-directory)))))))
 
-(when my/work-pc-p
+(when liyunfeng/work-pc-p
   ;; append=t：在 Dashboard 等启动入口之后调整；不改 command-line-default-directory。
   (add-hook 'emacs-startup-hook #'liyunfeng/work-pc-start-directory t))
 
@@ -76,7 +76,7 @@
 (setq-default require-final-newline t
               mode-require-final-newline t)
 
-(defun my/save-text-as-utf-8-unix ()
+(defun liyunfeng/save-text-as-utf-8-unix ()
   "保存普通文本文件时使用不带 BOM 的 UTF-8 编码及 LF 换行。"
   (when (and buffer-file-name
              (derived-mode-p 'text-mode 'prog-mode)
@@ -90,11 +90,11 @@
 ;; 与手动保存及已有自动保存共用；不新增保存计时器，不批量改写磁盘文件。
 ;; before-save-hook 在写入文件前执行；add-hook 只登记函数，不会现在保存文件。
 ;; #' 引用前面定义的函数；函数会自行判断是否为适用的文本文件，再统一编码。
-(add-hook 'before-save-hook #'my/save-text-as-utf-8-unix)
+(add-hook 'before-save-hook #'liyunfeng/save-text-as-utf-8-unix)
 
 ;;; Custom 状态独立保存，避免污染由 Org 生成的 init.el。
 ;; 尽早设置：首次安装插件时，包选择记录也应写到 custom.el。
-(setq custom-file (expand-file-name "custom.el" my/config-directory))
+(setq custom-file (expand-file-name "custom.el" liyunfeng/config-directory))
 (load custom-file 'noerror 'nomessage)
 
 ;;; 网络代理
@@ -102,21 +102,21 @@
 (require 'url-vars)
 
 ;; 不需要显式代理时改为 nil；已有的进程代理环境变量不受此设置清除。
-(defvar my/proxy-address "127.0.0.1:10808"
+(defvar liyunfeng/proxy-address "127.0.0.1:10808"
   "本地 HTTP 代理地址；设为 nil 表示不设置显式 URL 代理。")
 
 ;; HTTP/HTTPS 共用本地 HTTP 代理，本机地址绕过代理。
 (setq url-proxy-services
-      (when my/proxy-address
-        `(("http" . ,my/proxy-address)
-          ("https" . ,my/proxy-address)
+      (when liyunfeng/proxy-address
+        `(("http" . ,liyunfeng/proxy-address)
+          ("https" . ,liyunfeng/proxy-address)
           ("no_proxy" . "\\`\\(localhost\\|127\\.0\\.0\\.1\\|\\[::1\\]\\)\\'"))))
 
 ;;; 软件包目录与 ELPA 软件源
 (require 'package)
 
 ;; 插件安装在配置目录下的 elpa/；同名包优先 GNU，其次 NonGNU，再其次 MELPA。
-(setq package-user-dir (expand-file-name "elpa/" my/config-directory)
+(setq package-user-dir (expand-file-name "elpa/" liyunfeng/config-directory)
       package-archives
       '(("gnu" . "https://elpa.gnu.org/packages/")
         ("nongnu" . "https://elpa.nongnu.org/nongnu/")
@@ -127,7 +127,7 @@
 ;;; 本机特例：MSYS2 GPG 路径兼容，以及资源管理器启动时缺少 GPG 的回退。
 ;; 仅在找不到当前 GPG 或命中已知问题路径时，使用本机已存在的 Git GPG。
 ;; 保留其他已发现的 GPG；非 WORK PC 不执行此回退，不关闭签名校验。
-(when my/work-pc-p
+(when liyunfeng/work-pc-p
   (require 'epg-config)
   (let ((detected (executable-find epg-gpg-program))
         (affected "D:/Software/Msys2/usr/bin/gpg.exe")
@@ -144,10 +144,10 @@
 ;; 保留签名校验，不修改个人日常使用的 GPG 密钥环。
 ;; 必须是独立的顶层表达式：先加载结构定义，再展开下一个表达式中的 setf。
 ;; 不能把 require 和 setf 仅放进同一个 when，首次加载时赋值规则可能尚不可用。
-(when my/work-pc-p
+(when liyunfeng/work-pc-p
   (require 'epg))
 
-(when my/work-pc-p
+(when liyunfeng/work-pc-p
   ;; 仅 WORK PC 主动检查、修复 ELPA 密钥环；其他机器采用 package.el 自身默认流程。
   (setq package-gnupghome-dir (expand-file-name "gnupg/" package-user-dir))
   (unless (epg-find-configuration 'OpenPGP)
@@ -184,21 +184,21 @@
 ;; 后续第三方插件默认自动安装；内置功能应显式声明 :ensure nil。
 (setq use-package-always-ensure t)
 
-;;; 平台标识 my/platform 已在基础入口定义；这里仅定义图形 Frame 检测。
-(defun my/graphic-frame-p (&optional frame)
+;;; 平台标识 liyunfeng/platform 已在基础入口定义；这里仅定义图形 Frame 检测。
+(defun liyunfeng/graphic-frame-p (&optional frame)
   "判断 FRAME 是否为图形 Emacs 帧。"
   (display-graphic-p (or frame (selected-frame))))
 
-(defconst my/graphic-session-p (my/graphic-frame-p)
+(defconst liyunfeng/graphic-session-p (liyunfeng/graphic-frame-p)
   "记录初始 Emacs 会话是否有图形帧。")
 
 ;;; 基础界面：使用内置菜单、工具提示和 Frame 参数。
 ;; 本配置显式启用菜单栏；改为 -1 可关闭，命令仍可通过 M-x 调用。
 (menu-bar-mode 1)
 
-(defun my/setup-graphic-frame (frame)
+(defun liyunfeng/setup-graphic-frame (frame)
   "为图形 FRAME 设置精简工具界面和明确的最大化状态。"
-  (when (my/graphic-frame-p frame)
+  (when (liyunfeng/graphic-frame-p frame)
     (with-selected-frame frame
       ;; -1 关闭工具栏和滚动条；1 启用 tooltip 鼠标帮助弹窗。
       (tool-bar-mode -1)
@@ -208,10 +208,10 @@
       (set-frame-parameter frame 'fullscreen 'maximized))))
 
 ;; 只影响图形 Frame；新建 Frame 时同样处理，不依赖启动时是否已有图形窗口。
-(my/setup-graphic-frame (selected-frame))
+(liyunfeng/setup-graphic-frame (selected-frame))
 ;; 上一行立即处理已有 Frame；这里登记以后每次创建 Frame 后要执行的函数。
 ;; after-make-frame-functions 会把新 Frame 作为参数传入，函数内部跳过终端 Frame。
-(add-hook 'after-make-frame-functions #'my/setup-graphic-frame)
+(add-hook 'after-make-frame-functions #'liyunfeng/setup-graphic-frame)
 
 ;; 内置默认 ring-bell-function=nil、visible-bell=nil；本配置选择完全静音。
 ;; 如需可视提醒，把 ignore 改为 nil，保留 visible-bell=t；效果取决于显示环境。
@@ -272,7 +272,7 @@
   :demand t                           ; 启动时加载；图形 Frame 应用正文，终端字体由终端控制。
   :custom
   ;; 插件默认 (locate-user-emacs-file "cnfonts/")；本配置放到 .cache/cnfonts/，该目录已被 Git 忽略。
-  (cnfonts-directory (expand-file-name ".cache/cnfonts/" my/config-directory))
+  (cnfonts-directory (expand-file-name ".cache/cnfonts/" liyunfeng/config-directory))
   ;; 插件默认 '("profile1" "profile2" "profile3")；本配置只用一个存档 "main"。
   ;; 存档名决定输出文件名 .cache/cnfonts/v4/main.el，以及 cnfonts.conf 里的记录名。
   (cnfonts-profiles '("main"))
@@ -331,12 +331,12 @@
   (doom-modeline-mode 1))
 
 ;;; 可选 mode-line 装饰：默认只有彩虹小猫开启，其余包不会自动安装。
-(defcustom my/enable-nyan-mode t
+(defcustom liyunfeng/enable-nyan-mode t
   "是否显示表示缓冲区位置的彩虹小猫。"
   :type 'boolean)
 ;; 默认 t；改为 nil 并重启可关闭彩虹小猫，避免与 poke-line 同时占用位置。
 
-(when my/enable-nyan-mode
+(when liyunfeng/enable-nyan-mode
   (use-package nyan-mode
     :demand t                          ; 启动时加载位置指示器，随后启用模式。
     :custom
@@ -821,17 +821,17 @@
   :demand t)
 
 ;;; 本机状态目录：供项目、历史、位置与恢复记录共同使用。
-(defconst my/state-directory (expand-file-name ".cache/" my/config-directory)
+(defconst liyunfeng/state-directory (expand-file-name ".cache/" liyunfeng/config-directory)
   "保存本机 Emacs 状态文件的目录。")
 (dolist (directory '("" "auto-save/" "auto-save-list/" "backups/"))
-  (make-directory (expand-file-name directory my/state-directory) t))
+  (make-directory (expand-file-name directory liyunfeng/state-directory) t))
 
 (use-package project
   :ensure nil                         ; 内置 project.el，不从软件源安装。
   :demand t                           ; 尽早设置项目列表位置，再读取已有记录。
   :custom
   ;; 自定义存放位置；不改项目识别函数，也不新增固定项目路径。
-  (project-list-file (expand-file-name "projects.eld" my/state-directory))
+  (project-list-file (expand-file-name "projects.eld" liyunfeng/state-directory))
   ;; 选择项目后的中文操作菜单；第三项为明确的选择键，不依赖默认 keymap 推导。
   (project-switch-commands
    '((project-find-file "查找文件" ?f)
@@ -843,7 +843,7 @@
   :ensure nil
   ;; 内置 recentf 不需要下载；:custom 只修改记录位置、数量和清理策略。
   :custom
-  (recentf-save-file (expand-file-name "recentf.eld" my/state-directory))
+  (recentf-save-file (expand-file-name "recentf.eld" liyunfeng/state-directory))
   (recentf-max-saved-items 25)         ; 本机默认 25：退出后保留的最近文件上限，可增大。
   (recentf-max-menu-items 50)          ; 默认 10：recentf 菜单（File → Open Recent）里显示的条数，本配置选择 50。
                                        ; 它只管菜单；Dashboard 的最近文件条数另在 dashboard-items 里设置。
@@ -855,7 +855,7 @@
   :ensure nil
   ;; 内置 savehist 不需要下载；这里只保存支持历史的 minibuffer 输入。
   :custom
-  (savehist-file (expand-file-name "history" my/state-directory))
+  (savehist-file (expand-file-name "history" liyunfeng/state-directory))
   (savehist-autosave-interval 300)     ; 默认 300 秒保存历史；nil 关闭定时保存。
   (savehist-additional-variables nil) ; 默认 nil：不额外保存 kill ring 等变量。
   :config
@@ -865,12 +865,12 @@
   :ensure nil
   ;; 内置 saveplace 不需要下载；只记录文件阅读位置，不记录完整窗口布局。
   :custom
-  (save-place-file (expand-file-name "places.eld" my/state-directory))
+  (save-place-file (expand-file-name "places.eld" liyunfeng/state-directory))
   :config
   (save-place-mode 1))                ; 记住文件中的阅读位置，不恢复完整窗口布局。
 
 ;;; 自动写回范围：本地可写文本，排除外部修改和需要交互加密的文件。
-(defun my/auto-save-visited-p ()
+(defun liyunfeng/auto-save-visited-p ()
   "判断当前缓冲区是否允许自动保存。"
   (and buffer-file-name
        (not (file-remote-p buffer-file-name))
@@ -894,7 +894,7 @@
   ;; 内置 files 提供自动保存变量；:custom 控制间隔、筛选函数和备份文件策略。
   :custom
   (auto-save-visited-interval 5)        ; 默认 5 秒，可改为 10；是 Emacs 空闲时间。
-  (auto-save-visited-predicate #'my/auto-save-visited-p) ; 自定义范围，默认 nil 不额外筛选。
+  (auto-save-visited-predicate #'liyunfeng/auto-save-visited-p) ; 自定义范围，默认 nil 不额外筛选。
   (remote-file-name-inhibit-auto-save-visited t) ; 本配置排除远程文件；Emacs 默认 nil。
   ;; 默认 t，本配置显式开启：保存已有文件时，按 Emacs 原生规则保留保存前的磁盘内容。
   ;; 备份集中在下方 backup-directory-alist 指定的 .cache/backups/，不在原文件旁生成 file~。
@@ -922,57 +922,57 @@
 ;; 反引号 ` 构造列表，逗号 , 让 expand-file-name 先算出本机绝对目录。
 ;; 不同原路径的备份文件名可能含 ! 等编码字符，这是集中目录下避免重名的正常命名。
 (setq backup-directory-alist
-      `(("." . ,(expand-file-name "backups/" my/state-directory))))
+      `(("." . ,(expand-file-name "backups/" liyunfeng/state-directory))))
 
 ;;; 仅追加本地文件转换：保留原有远程转换及加密文件处理器的行为。
 (add-to-list 'auto-save-file-name-transforms
              (list "\\`.*\\'"
-                   (expand-file-name "auto-save/" my/state-directory)
+                   (expand-file-name "auto-save/" liyunfeng/state-directory)
                    'sha256)
              t) ; 追加到现有规则之后，原有远程规则先匹配；加密处理器优先于转换表。
 ;; 默认恢复副本机制保持开启，路径使用哈希防止同名文件冲突和 Windows 长文件名问题。
 (setq auto-save-list-file-prefix
-      (expand-file-name "auto-save-list/.saves-" my/state-directory))
+      (expand-file-name "auto-save-list/.saves-" liyunfeng/state-directory))
 
 ;;; Dashboard：复用已有历史与项目数据；不安装额外的项目管理插件。
 ;; 横幅图片目录：把图片放进来，每次启动随机选一张；改成别的目录就换图库。
-(defvar my/dashboard-banner-directory (expand-file-name "assets/dashboard/" my/config-directory)
+(defvar liyunfeng/dashboard-banner-directory (expand-file-name "assets/dashboard/" liyunfeng/config-directory)
   "存放 Dashboard 横幅图片的目录；启动时随机选一张，没有图片则使用插件自带横幅。")
-(make-directory my/dashboard-banner-directory t)
+(make-directory liyunfeng/dashboard-banner-directory t)
 
 ;; 启动时抽签一次：插件自带的“列表随机”每次重绘都重新抽，窗口大小变化会让横幅突然换图。
-(defvar my/dashboard-banner
+(defvar liyunfeng/dashboard-banner
   (let ((case-fold-search t))           ; 扩展名不区分大小写
     (let ((files (seq-filter
                   (lambda (file) (string-match-p "\\.\\(png\\|jpe?g\\|gif\\|webp\\|svg\\|xbm\\)\\'" file))
-                  (directory-files my/dashboard-banner-directory t))))
+                  (directory-files liyunfeng/dashboard-banner-directory t))))
       (if files (seq-random-elt files) 'official)))
   "本次启动选中的横幅：目录里的某张图片，或回退的 official。")
 
 ;; 图片优化：把大图缩成横幅用的小 jpg，需要 ImageMagick 的 magick 命令。
 ;; 不使用 convert：Windows 自带的 convert.exe 是磁盘格式转换工具，不是 ImageMagick。
-(defvar my/dashboard-banner-height 300
+(defvar liyunfeng/dashboard-banner-height 300
   "优化后横幅图片的高度（像素）；略大于显示用的 250，缩放后不容易糊。")
-(defvar my/dashboard-banner-quality 85
+(defvar liyunfeng/dashboard-banner-quality 85
   "优化后 jpg 的压缩质量，1 到 100；越大越清晰，文件也越大。")
-(defvar my/image-magick-program nil
+(defvar liyunfeng/image-magick-program nil
   "magick 可执行文件的完整路径；nil 表示自动查找，找不到时在这里写完整路径。")
 
-(defun my/find-magick ()
+(defun liyunfeng/find-magick ()
   "返回 magick 的路径：先用设置的变量，再查 PATH，最后找 Emacs 自己所在的目录。"
-  (or my/image-magick-program
+  (or liyunfeng/image-magick-program
       (executable-find "magick")
       ;; MSYS2 版 Emacs 和 ImageMagick 常装在同一个 bin 目录；从资源管理器启动时 PATH 里可能没有它。
       (let ((exec-path (cons invocation-directory exec-path)))
         (executable-find "magick"))
-      (user-error "找不到 ImageMagick 的 magick 命令：先安装 ImageMagick；已安装就在主 Org 的 Dashboard 一节把 my/image-magick-program 设为 magick.exe 的完整路径（保存、tangle、重启），临时可 M-x set-variable RET my/image-magick-program RET")))
+      (user-error "找不到 ImageMagick 的 magick 命令：先安装 ImageMagick；已安装就在主 Org 的 Dashboard 一节把 liyunfeng/image-magick-program 设为 magick.exe 的完整路径（保存、tangle、重启），临时可 M-x set-variable RET liyunfeng/image-magick-program RET")))
 
 (defun liyunfeng/optimize-dashboard-banners ()
   "把横幅目录里的大图缩成小 jpg（名称加 .opt），成功后直接删除原图。只处理横幅目录，不能指定别的目录；执行前确认一次，y 开始，n 或 C-g 取消；需要 ImageMagick。"
   (interactive)
-  (let* ((magick (my/find-magick))
+  (let* ((magick (liyunfeng/find-magick))
          (case-fold-search t)           ; 扩展名不区分大小写
-         (dir (file-name-as-directory (expand-file-name my/dashboard-banner-directory)))
+         (dir (file-name-as-directory (expand-file-name liyunfeng/dashboard-banner-directory)))
          (todo nil) (done 0) (skipped 0) (failed 0))
     ;; 先只统计，不改动任何文件。
     (dolist (file (directory-files dir t))
@@ -1001,8 +1001,8 @@
                                (concat (convert-standard-filename file) "[0]") ; [0] 只取第一帧
                                "-auto-orient"
                                "-background" "white" "-alpha" "remove" "-alpha" "off" ; 透明部分铺白，jpg 不支持透明
-                               "-resize" (format "x%d>" my/dashboard-banner-height)   ; 只缩小，不放大
-                               "-strip" "-quality" (number-to-string my/dashboard-banner-quality)
+                               "-resize" (format "x%d>" liyunfeng/dashboard-banner-height)   ; 只缩小，不放大
+                               "-strip" "-quality" (number-to-string liyunfeng/dashboard-banner-quality)
                                (convert-standard-filename out)))
                        (> (or (file-attribute-size (file-attributes out)) 0) 0))
                   (progn
@@ -1050,7 +1050,7 @@
   ;; 上游默认 Welcome to Emacs!；本配置沿用参考标题，可改为自己的短句。
   (dashboard-banner-logo-title "Have a nice day!")
   ;; 插件默认 official；本配置使用上面启动时随机选出的图片，目录为空时就是 official。
-  (dashboard-startup-banner my/dashboard-banner)
+  (dashboard-startup-banner liyunfeng/dashboard-banner)
   ;; 插件默认 0（不限制）；横幅图片最高 250 像素，大图等比缩小。官方横幅 250×215，不受影响。
   (dashboard-image-banner-max-height 250)
   ;; 两项默认均 nil；本配置沿用参考开启水平和垂直居中。
@@ -1250,9 +1250,9 @@
   :init
   ;; 插件默认写入 user-emacs-directory 下的 transient/；本配置统一放入 .cache/。
   ;; 在本配置首次调用 Magit 前设置；不迁移、删除或覆盖原目录中的已有状态。
-  (setq transient-levels-file (expand-file-name "transient/levels.el" my/state-directory)
-        transient-values-file (expand-file-name "transient/values.el" my/state-directory)
-        transient-history-file (expand-file-name "transient/history.el" my/state-directory)))
+  (setq transient-levels-file (expand-file-name "transient/levels.el" liyunfeng/state-directory)
+        transient-values-file (expand-file-name "transient/values.el" liyunfeng/state-directory)
+        transient-history-file (expand-file-name "transient/history.el" liyunfeng/state-directory)))
 
 ;;; Magit：用命令列表创建自动加载入口，使用 Git 操作时才加载完整界面。
 (use-package magit
@@ -1333,21 +1333,21 @@
 
 ;;; 窗口布局与文件辅助命令；Org 生成和目录更新直接使用原生命令。
 ;; 窗口最大化：布局保存在当前 Frame 参数中，各 Frame 互不干扰。
-(defun my/toggle-window-maximize ()
+(defun liyunfeng/toggle-window-maximize ()
   "在当前窗口布局和单窗口显示之间切换。"
   (interactive)
-  (let ((saved (frame-parameter nil 'my/window-configuration)))
+  (let ((saved (frame-parameter nil 'liyunfeng/window-configuration)))
     (if (window-configuration-p saved)
         (progn
           (set-window-configuration saved)
-          (set-frame-parameter nil 'my/window-configuration nil))
+          (set-frame-parameter nil 'liyunfeng/window-configuration nil))
       (unless (one-window-p)
         (let ((configuration (current-window-configuration)))
           (delete-other-windows)
-          (set-frame-parameter nil 'my/window-configuration configuration))))))
+          (set-frame-parameter nil 'liyunfeng/window-configuration configuration))))))
 
 ;; 只复制当前文件的绝对路径，不修改文件；无文件的缓冲区会明确提示。
-(defun my/copy-file-path ()
+(defun liyunfeng/copy-file-path ()
   "把当前文件的绝对路径复制到 kill ring。"
   (interactive)
   (unless buffer-file-name
@@ -1356,7 +1356,7 @@
     (kill-new path)
     (message "Copied: %s" path)))
 
-;; 这四个配置维护命令统一使用 liyunfeng/ 前缀；(interactive) 让它们出现在 M-x 候选中。
+;; 这四个配置维护命令统一使用自定义前缀 liyunfeng/；(interactive) 让它们出现在 M-x 候选中。
 ;; 文档字符串首行供 Marginalia 展示用途；保留内置命令及前缀参数语义。
 (defun liyunfeng/set-variable ()
   "临时修改用户选项，不自动写回 Org 配置。输入变量名和 Lisp 值，RET 确认，C-g 取消；原样传递前缀参数给 set-variable。"
@@ -1372,7 +1372,7 @@
 (defun liyunfeng/find-config-source ()
   "从 org_configs 选择配置源文件，不生成或加载配置。选择当前主 Org 并 RET 打开，C-g 取消；不依赖固定 Org 文件名。"
   (interactive)
-  (let ((default-directory (expand-file-name "org_configs/" my/config-directory)))
+  (let ((default-directory (expand-file-name "org_configs/" liyunfeng/config-directory)))
     (unless (file-directory-p default-directory)
       (user-error "Config source directory not found: %s" default-directory))
     (call-interactively #'find-file)))
@@ -1390,40 +1390,40 @@
   :after evil
   :demand t
   :config
-  (defvar my/leader-map (make-sparse-keymap))
-  (defvar my/command-map (make-sparse-keymap))
-  (defvar my/file-map (make-sparse-keymap))
-  (defvar my/buffer-map (make-sparse-keymap))
-  (defvar my/help-map (make-sparse-keymap))
-  (defvar my/diagnostic-map (make-sparse-keymap))
-  (defvar my/window-map (make-sparse-keymap))
-  (defvar my/quit-map (make-sparse-keymap))
-  (defvar my/org-map (make-sparse-keymap))
-  (defvar my/jump-map (make-sparse-keymap))
-  (defvar my/search-map (make-sparse-keymap))
-  (defvar my/project-map (make-sparse-keymap))
-  (defvar my/edit-map (make-sparse-keymap))
-  (defvar my/git-map (make-sparse-keymap))
-  (defvar my/git-view-map (make-sparse-keymap))
-  (defvar my/git-commit-map (make-sparse-keymap))
-  (defvar my/git-remote-map (make-sparse-keymap))
-  (defvar my/git-branch-map (make-sparse-keymap))
-  (defvar my/git-hunk-map (make-sparse-keymap))
+  (defvar liyunfeng/leader-map (make-sparse-keymap))
+  (defvar liyunfeng/command-map (make-sparse-keymap))
+  (defvar liyunfeng/file-map (make-sparse-keymap))
+  (defvar liyunfeng/buffer-map (make-sparse-keymap))
+  (defvar liyunfeng/help-map (make-sparse-keymap))
+  (defvar liyunfeng/diagnostic-map (make-sparse-keymap))
+  (defvar liyunfeng/window-map (make-sparse-keymap))
+  (defvar liyunfeng/quit-map (make-sparse-keymap))
+  (defvar liyunfeng/org-map (make-sparse-keymap))
+  (defvar liyunfeng/jump-map (make-sparse-keymap))
+  (defvar liyunfeng/search-map (make-sparse-keymap))
+  (defvar liyunfeng/project-map (make-sparse-keymap))
+  (defvar liyunfeng/edit-map (make-sparse-keymap))
+  (defvar liyunfeng/git-map (make-sparse-keymap))
+  (defvar liyunfeng/git-view-map (make-sparse-keymap))
+  (defvar liyunfeng/git-commit-map (make-sparse-keymap))
+  (defvar liyunfeng/git-remote-map (make-sparse-keymap))
+  (defvar liyunfeng/git-branch-map (make-sparse-keymap))
+  (defvar liyunfeng/git-hunk-map (make-sparse-keymap))
 
-  (general-def my/file-map
+  (general-def liyunfeng/file-map
     "f" '("打开文件" . find-file)                  ; Find file，打开文件
     "s" '("保存文件" . save-buffer)                ; Save，保存
     "a" '("另存为" . write-file)                   ; Save as，另存为
     "d" '("目录管理" . dired)                      ; Dired，目录管理
     ;; 保留内置确认：不要用无提示覆盖方式重新读取有未保存修改的文件。
     "u" '("重新读取文件" . revert-buffer)          ; Update from disk，重新读取磁盘内容
-    "p" '("复制文件完整路径" . my/copy-file-path)  ; Path，文件完整路径
+    "p" '("复制文件完整路径" . liyunfeng/copy-file-path)  ; Path，文件完整路径
     "S" '("保存多个文件" . save-some-buffers)      ; Save all，保留保存询问
     "R" '("恢复文件内容" . recover-file)           ; Recover，读取恢复副本
     "m" '("设置文件书签" . bookmark-set)           ; Mark，命名文件位置
     "b" '("选择书签" . consult-bookmark))          ; Bookmark，预览与跳转
 
-  (general-def my/buffer-map
+  (general-def liyunfeng/buffer-map
     "b" '("切换与预览缓冲区" . consult-buffer)        ; Buffer，选择与预览缓冲区
     "i" '("缓冲区列表" . ibuffer)                     ; Ibuffer，缓冲区管理列表
     "k" '("关闭当前缓冲区" . kill-current-buffer)     ; Kill，关闭缓冲区
@@ -1432,7 +1432,7 @@
     "o" '("返回上个缓冲区" . mode-line-other-buffer)  ; Other，返回最近缓冲区
     "r" '("只读开关" . read-only-mode))               ; Read only，缓冲区只读开关
 
-  (general-def my/help-map
+  (general-def liyunfeng/help-map
     "k" '("解释按键" . helpful-key)                          ; Key，按键帮助
     "f" '("函数帮助" . helpful-callable)                     ; Function，函数帮助
     "x" '("命令帮助" . helpful-command)                      ; Execute，交互命令帮助
@@ -1447,12 +1447,12 @@
     "g" '("自定义键位清单" . general-describe-keybindings))  ; General，自定义键位
 
   ;; Diagnostics：诊断；Messages 和 Debug 各保留一个入口。
-  (general-def my/diagnostic-map
+  (general-def liyunfeng/diagnostic-map
     "m" '("查看消息" . view-echo-area-messages)  ; Messages，消息日志
     "d" '("错误回溯" . toggle-debug-on-error))   ; Debug，错误回溯开关
 
   ;; Window，窗口布局；关闭显示区域不关闭其中的 Buffer。
-  (general-def my/window-map
+  (general-def liyunfeng/window-map
     "h" '("左侧窗口" . windmove-left)                  ; Left，沿用 Vim 向左键
     "j" '("下方窗口" . windmove-down)                  ; Down，沿用 Vim 向下键
     "k" '("上方窗口" . windmove-up)                    ; Up，沿用 Vim 向上键
@@ -1462,20 +1462,20 @@
     "s" '("上下拆分" . split-window-below)             ; Split，上下拆分
     "v" '("左右拆分" . split-window-right)             ; Vertical split，左右拆分
     "o" '("保留当前窗口" . delete-other-windows)       ; Only，只保留当前窗口
-    "m" '("最大化或恢复" . my/toggle-window-maximize)  ; Maximize，最大化或恢复
+    "m" '("最大化或恢复" . liyunfeng/toggle-window-maximize)  ; Maximize，最大化或恢复
     "u" '("撤销布局变化" . winner-undo)                ; Undo，恢复窗口布局
     "r" '("重做布局变化" . winner-redo)                ; Redo，重做窗口布局
     "=" '("均衡窗口大小" . balance-windows))           ; Balance，均衡窗口大小
 
   ;; Quit：退出；Q 按用户选择提供强制退出，跳过常规保存询问。
-  (general-def my/quit-map
+  (general-def liyunfeng/quit-map
     "q" '("退出当前窗口或会话" . evil-quit)             ; Quit，当前窗口或会话
     "a" '("退出终端会话" . save-buffers-kill-terminal)  ; All，检查保存后退出会话
     "Q" '("强制退出进程" . kill-emacs))                 ; Force quit，跳过常规保存询问
 
   ;; Org，文档与配置维护，保留标题与结构导航入口。
   ;; 标题跳转与代码块编辑在 Org 中调用；生成和目录更新使用原生命令。
-  (general-def my/org-map
+  (general-def liyunfeng/org-map
     "b" '("生成当前文档代码" . org-babel-tangle)             ; Babel，提取当前 Org 代码，不执行或加载
     "g" '("Org 标题跳转" . org-goto)                         ; Go to，跳转标题
     "i" '("当前文件结构索引" . consult-imenu)                ; Index，预览结构索引
@@ -1489,7 +1489,7 @@
     "l" '("打开链接" . org-open-at-point))                   ; Link，打开光标处链接
 
   ;; Jump，当前窗口可见文字定位；字符输入后按标签选择。
-  (general-def my/jump-map
+  (general-def liyunfeng/jump-map
     "j" '("字符标签跳转" . avy-goto-char-timer)  ; Jump，字符跳转
     "l" '("可见行跳转" . avy-goto-line)          ; Line，行跳转
     "c" '("单字符跳转" . avy-goto-char)          ; Character，单字符定位
@@ -1501,7 +1501,7 @@
     "b" '("返回 Avy 跳转前" . avy-pop-mark))     ; Back，返回 Avy 记录位置
 
   ;; Search，全文搜索与结构选择；项目搜索依赖 Emacs 能找到 rg。
-  (general-def my/search-map
+  (general-def liyunfeng/search-map
     "s" '("搜索当前缓冲区" . consult-line)             ; Search，搜索匹配行
     "r" '("项目或目录搜索" . consult-ripgrep)          ; Ripgrep，外部文本搜索
     "i" '("当前文件结构索引" . consult-imenu)          ; Index，预览结构索引
@@ -1510,7 +1510,7 @@
     "o" '("大纲标题" . consult-outline))               ; Outline，选择大纲标题
 
   ;; Project，项目管理；沿用内置确认，不固定项目路径或 shell。
-  (general-def my/project-map
+  (general-def liyunfeng/project-map
     "f" '("查找项目文件" . project-find-file)                  ; File，项目文件
     "p" '("切换项目" . project-switch-project)                 ; Project，选择项目
     "b" '("切换项目缓冲区" . project-switch-to-buffer)         ; Buffer，项目缓冲区
@@ -1523,27 +1523,27 @@
     "x" '("移除项目记录" . project-forget-project)             ; Exclude，仅移除记录
     "!" '("执行项目命令" . project-async-shell-command))       ; Command，默认 shell 异步命令
 
-  (general-def my/edit-map
+  (general-def liyunfeng/edit-map
     "y" '("选择剪贴历史" . consult-yank-pop))  ; Yank，选择 kill ring 内容
 
   ;; Git，仓库操作：子菜单可从文件缓冲区直接调用，不必先进入状态页。
-  (general-def my/git-view-map
+  (general-def liyunfeng/git-view-map
     "d" '("查看差异" . magit-diff)                  ; Diff，差异菜单
     "l" '("查看提交日志" . magit-log)               ; Log，日志菜单
     "f" '("当前文件历史" . magit-log-buffer-file))  ; File log，文件提交记录
 
-  (general-def my/git-commit-map
+  (general-def liyunfeng/git-commit-map
     "s" '("选择文件暂存" . magit-stage-files)        ; Stage，选择文件加入暂存区
     "u" '("选择文件取消暂存" . magit-unstage-files)  ; Unstage，保留工作区修改
     "c" '("提交菜单" . magit-commit))                ; Commit，选择参数与提交方式
 
-  (general-def my/git-remote-map
+  (general-def liyunfeng/git-remote-map
     "f" '("抓取远端" . magit-fetch)    ; Fetch，更新远端跟踪引用
     "l" '("拉取并整合" . magit-pull)   ; Pull，选择整合方式
     "p" '("推送菜单" . magit-push)     ; Push，选择目标后执行
     "r" '("管理远端" . magit-remote))  ; Remote，管理远端地址
 
-  (general-def my/git-branch-map
+  (general-def liyunfeng/git-branch-map
     "b" '("分支管理" . magit-branch)       ; Branch，创建与切换分支
     "m" '("合并菜单" . magit-merge)        ; Merge，合并分支
     "r" '("变基菜单" . magit-rebase)       ; Rebase，变基与继续操作
@@ -1551,46 +1551,46 @@
     "t" '("标签管理" . magit-tag)          ; Tag，标签操作
     "w" '("工作树管理" . magit-worktree))  ; Worktree，独立工作目录
 
-  (general-def my/git-hunk-map
+  (general-def liyunfeng/git-hunk-map
     "n" '("下一修改块" . diff-hl-next-hunk)      ; Next hunk，下一修改块
     "p" '("上一修改块" . diff-hl-previous-hunk)  ; Previous hunk，上一修改块
     "s" '("查看修改块" . diff-hl-show-hunk))     ; Show hunk，显示具体差异
 
-  (general-def my/git-map
+  (general-def liyunfeng/git-map
     "s" '("仓库状态" . magit-status)               ; Status，仓库状态页
     "g" '("Git 总菜单" . magit-dispatch)           ; Git dispatch，完整操作入口
     "f" '("当前文件操作" . magit-file-dispatch)    ; File dispatch，文件操作菜单
-    "v" (cons "查看差异与历史" my/git-view-map)    ; View，查看差异与历史
-    "c" (cons "暂存与提交" my/git-commit-map)      ; Commit，暂存与提交
-    "r" (cons "远端同步" my/git-remote-map)        ; Remote，远端同步
-    "b" (cons "分支与历史操作" my/git-branch-map)  ; Branch，分支与历史操作
-    "h" (cons "修改块" my/git-hunk-map))           ; Hunk，修改块导航与查看
+    "v" (cons "查看差异与历史" liyunfeng/git-view-map)    ; View，查看差异与历史
+    "c" (cons "暂存与提交" liyunfeng/git-commit-map)      ; Commit，暂存与提交
+    "r" (cons "远端同步" liyunfeng/git-remote-map)        ; Remote，远端同步
+    "b" (cons "分支与历史操作" liyunfeng/git-branch-map)  ; Branch，分支与历史操作
+    "h" (cons "修改块" liyunfeng/git-hunk-map))           ; Hunk，修改块导航与查看
 
   ;; 根前缀是逗号，再经过两次逗号，得到 ,,,；M-x 本身仍可使用。
-  (general-def my/command-map
+  (general-def liyunfeng/command-map
     "," '("执行命令" . execute-extended-command))  ; Command，执行命令
 
-  (general-def my/leader-map
-    "," (cons "命令" my/command-map)     ; Command，命令
-    "f" (cons "文件" my/file-map)        ; File，文件
-    "b" (cons "缓冲区" my/buffer-map)    ; Buffer，缓冲区
-    "h" (cons "帮助" my/help-map)        ; Help，帮助
-    "d" (cons "诊断" my/diagnostic-map)  ; Diagnostics，诊断
-    "w" (cons "窗口" my/window-map)      ; Window，窗口
-    "q" (cons "退出" my/quit-map)        ; Quit，退出
-    "o" (cons "文档与配置" my/org-map)   ; Org，文档与配置
-    "j" (cons "跳转" my/jump-map)        ; Jump，屏幕内定位
-    "s" (cons "搜索" my/search-map)      ; Search，搜索与索引
-    "p" (cons "项目" my/project-map)     ; Project，项目管理
-    "e" (cons "编辑" my/edit-map)        ; Edit，文本编辑
-    "g" (cons "版本控制" my/git-map))    ; Git，版本控制
+  (general-def liyunfeng/leader-map
+    "," (cons "命令" liyunfeng/command-map)     ; Command，命令
+    "f" (cons "文件" liyunfeng/file-map)        ; File，文件
+    "b" (cons "缓冲区" liyunfeng/buffer-map)    ; Buffer，缓冲区
+    "h" (cons "帮助" liyunfeng/help-map)        ; Help，帮助
+    "d" (cons "诊断" liyunfeng/diagnostic-map)  ; Diagnostics，诊断
+    "w" (cons "窗口" liyunfeng/window-map)      ; Window，窗口
+    "q" (cons "退出" liyunfeng/quit-map)        ; Quit，退出
+    "o" (cons "文档与配置" liyunfeng/org-map)   ; Org，文档与配置
+    "j" (cons "跳转" liyunfeng/jump-map)        ; Jump，屏幕内定位
+    "s" (cons "搜索" liyunfeng/search-map)      ; Search，搜索与索引
+    "p" (cons "项目" liyunfeng/project-map)     ; Project，项目管理
+    "e" (cons "编辑" liyunfeng/edit-map)        ; Edit，文本编辑
+    "g" (cons "版本控制" liyunfeng/git-map))    ; Git，版本控制
 
   ;; 普通／可视／motion 状态使用逗号；插入状态不占用逗号。
   ;; motion 覆盖一些只读工具界面；override 减少局部模式遮挡 leader。
   (general-define-key
    :states '(normal visual motion)
    :keymaps 'override
-   "," my/leader-map)
+   "," liyunfeng/leader-map)
 
   ;; 普通状态的 s 只在“文本编辑”类缓冲区里改为 Avy；原替换字符操作可用 cl，其他状态不改。
   ;; 文本编辑 = text-mode、prog-mode、conf-mode 及其派生（Org、Markdown、Lisp、C、.gitignore 等），
@@ -1622,7 +1622,7 @@
   ;; 全局备用前缀访问同一份菜单，适用于插入状态及 Emacs 状态。
   ;; 原生 C-h 前缀保留，只增强其中几个具体帮助命令。
   (general-def
-    "C-c ," my/leader-map        ; Leader，备用功能前缀
+    "C-c ," liyunfeng/leader-map        ; Leader，备用功能前缀
     "C-." #'embark-act           ; Act，上下文与候选动作菜单
     "C-h k" #'helpful-key        ; Key，按键帮助
     "C-h f" #'helpful-callable   ; Function，函数帮助
