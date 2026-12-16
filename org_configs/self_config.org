@@ -1260,25 +1260,7 @@ use-package 负责声明、按需安装并加载包。本机 doom-modeline 的�
   "是否显示表示缓冲区位置的彩虹小猫。"
   :type 'boolean)
 ;; 默认 t；改为 nil 并重启可关闭彩虹小猫，避免与 poke-line 同时占用位置。
-(defcustom my/enable-poke-line nil
-  "是否显示宝可梦位置指示器；启用时应关闭彩虹小猫。"
-  :type 'boolean)
-;; 默认 nil；改为 t 前先把 my/enable-nyan-mode 改为 nil。
-(defcustom my/enable-parrot nil
-  "是否启用状态栏中的动画鹦鹉。"
-  :type 'boolean)
-;; 默认 nil；改为 t 后 parrot 会接管自己的动画触发逻辑。
-(defcustom my/enable-emacs-pets nil
-  "是否启用可选的 Emacs 宠物动画。"
-  :type 'boolean)
-;; 默认 nil；启用前先确认包和宠物资源可从软件源取得。
-(defcustom my/enable-flappy-fish nil
-  "是否启用可选的状态栏小鱼动画。"
-  :type 'boolean)
-;; 默认 nil；这是独立的状态栏动画，启用后需检查窄窗口中的布局。
 
-(when (and my/enable-nyan-mode my/enable-poke-line)
-  (error "Enable only one of my/enable-nyan-mode and my/enable-poke-line"))
 (when my/enable-nyan-mode
   (use-package nyan-mode
     :demand t                          ; 启动时加载位置指示器，随后启用模式。
@@ -1294,22 +1276,6 @@ use-package 负责声明、按需安装并加载包。本机 doom-modeline 的�
     ;; 这是轨道的总显示宽度，不是文件长度；可改为 16 或 24 给其他状态栏信息让出空间。
     (nyan-bar-length 32)
     :config (nyan-mode 1)))
-(when my/enable-poke-line
-  (use-package poke-line
-    :demand t
-    :config (poke-line-mode 1)))
-(when my/enable-parrot
-  (use-package parrot
-    :demand t
-    :config (parrot-mode 1)))
-(when my/enable-emacs-pets
-  (use-package emacs-pets
-    :demand t
-    :config (emacs-pets-mode 1)))
-(when my/enable-flappy-fish
-  (use-package flappy-fish
-    :demand t
-    :config (flappy-fish-mode 1)))
 #+end_src
 
 主题是直接写入的声明：换主题改 =load-theme= 的符号（例如 ='doom-one-light=），保存、生成并重启；
