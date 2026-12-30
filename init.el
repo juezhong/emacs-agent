@@ -1651,6 +1651,7 @@
 (with-eval-after-load 'vertico-quick
   (general-define-key
    :keymaps 'vertico-map
+   "C-u" #'delete-minibuffer-contents
    "M-q" #'vertico-quick-insert))  ; Quick insert，按标签字母选候选并填入输入区
 
 ;;; Dired 的 Vim 式目录导航；等 Dired 加载后绑定，保证晚于 evil-collection 的适配。

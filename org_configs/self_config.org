@@ -4104,48 +4104,48 @@ Magit 4.7.1 要求 Emacs 28.1、Transient 0.13、with-editor 3.5 等依赖；
 不手动复制依赖包或在配置中固定软件源版本。
 
 #+begin_src emacs-lisp :noweb yes
-  ;;; Transient：Magit 等工具的参数菜单；本机 Emacs 已内置，Magit 的依赖检查仍照常进行。
-  (use-package transient
-    :ensure nil
-    ;; Transient 是 Emacs 内置的参数菜单；:defer t 不主动加载，Magit 调用时再加载。
-    :defer t                           ; 只先设置状态位置；由 Magit 等调用者按需加载。
-    :init
-    ;; 插件默认写入 user-emacs-directory 下的 transient/；本配置统一放入 .cache/。
-    ;; 在本配置首次调用 Magit 前设置；不迁移、删除或覆盖原目录中的已有状态。
-    (setq transient-levels-file (expand-file-name "transient/levels.el" <<ns>>/state-directory)
-          transient-values-file (expand-file-name "transient/values.el" <<ns>>/state-directory)
-          transient-history-file (expand-file-name "transient/history.el" <<ns>>/state-directory)))
+;;; Transient：Magit 等工具的参数菜单；本机 Emacs 已内置，Magit 的依赖检查仍照常进行。
+(use-package transient
+  :ensure nil
+  ;; Transient 是 Emacs 内置的参数菜单；:defer t 不主动加载，Magit 调用时再加载。
+  :defer t                           ; 只先设置状态位置；由 Magit 等调用者按需加载。
+  :init
+  ;; 插件默认写入 user-emacs-directory 下的 transient/；本配置统一放入 .cache/。
+  ;; 在本配置首次调用 Magit 前设置；不迁移、删除或覆盖原目录中的已有状态。
+  (setq transient-levels-file (expand-file-name "transient/levels.el" <<ns>>/state-directory)
+        transient-values-file (expand-file-name "transient/values.el" <<ns>>/state-directory)
+        transient-history-file (expand-file-name "transient/history.el" <<ns>>/state-directory)))
 
-  ;;; Magit：用命令列表创建自动加载入口，使用 Git 操作时才加载完整界面。
-  (use-package magit
-    ;; :commands 只建立 Git 交互命令的自动加载入口；调用命令时才加载 Magit。
-    :commands (magit-status magit-dispatch magit-file-dispatch
-               magit-diff magit-log magit-log-buffer-file
-               magit-stage-files magit-unstage-files magit-commit
-               magit-fetch magit-pull magit-push magit-remote
-               magit-branch magit-merge magit-rebase magit-stash magit-tag magit-worktree))
-  ;; 不改 Git 身份、认证、签名、提交模板或 Transient 的提交参数默认值。
-  ;; -s / --signoff 由用户在提交菜单选择；-S / --gpg-sign 是不同的签名选项。
+;;; Magit：用命令列表创建自动加载入口，使用 Git 操作时才加载完整界面。
+(use-package magit
+  ;; :commands 只建立 Git 交互命令的自动加载入口；调用命令时才加载 Magit。
+  :commands (magit-status magit-dispatch magit-file-dispatch
+             magit-diff magit-log magit-log-buffer-file
+             magit-stage-files magit-unstage-files magit-commit
+             magit-fetch magit-pull magit-push magit-remote
+             magit-branch magit-merge magit-rebase magit-stash magit-tag magit-worktree))
+;; 不改 Git 身份、认证、签名、提交模板或 Transient 的提交参数默认值。
+;; -s / --signoff 由用户在提交菜单选择；-S / --gpg-sign 是不同的签名选项。
 
-  ;;; diff-hl：启动时启用全局模式，仅在适用的受版本控制文件中显示修改标记。
-  (use-package diff-hl
-    :demand t                           ; 文件打开后即可显示标记，不必先打开 Magit。
-    :custom
-    ;; 默认 left：标记放在窗口左侧；改为 right 可移到右侧。
-    (diff-hl-side 'left)
-    ;; 默认 t：Git 标记包含已暂存但尚未提交的修改；nil 改为以暂存区作为比较基准。
-    ;; 当前保留 t，暂存后仍可看见修改，提交后再随刷新消失。
-    (diff-hl-show-staged-changes t)
-    ;; 默认 t：终端没有 fringe 时自动使用 margin，并在需要时提供一列宽度。
-    ;; 保持默认的图形 fringe / 终端 margin 切换，不全局强制 margin 模式。
-    (diff-hl-fallback-to-margin t)
-    :config
-    (global-diff-hl-mode 1)
-    ;; 默认在保存后更新；本配置不启用 flydiff，不在每次输入时定时计算差异。
-    ;; Magit 修改暂存区或提交并刷新后同步标记；无需旧的 pre-refresh 钩子。
-    ;; Magit 刷新结束后调用 diff-hl 的同步函数，让文件旁的修改标记跟随仓库状态更新。
-    ;; 这里只登记回调，不会立即打开或刷新 Magit，也不会执行暂存、提交等 Git 操作。
-    (add-hook 'magit-post-refresh-hook #'diff-hl-magit-post-refresh))
+;;; diff-hl：启动时启用全局模式，仅在适用的受版本控制文件中显示修改标记。
+(use-package diff-hl
+  :demand t                           ; 文件打开后即可显示标记，不必先打开 Magit。
+  :custom
+  ;; 默认 left：标记放在窗口左侧；改为 right 可移到右侧。
+  (diff-hl-side 'left)
+  ;; 默认 t：Git 标记包含已暂存但尚未提交的修改；nil 改为以暂存区作为比较基准。
+  ;; 当前保留 t，暂存后仍可看见修改，提交后再随刷新消失。
+  (diff-hl-show-staged-changes t)
+  ;; 默认 t：终端没有 fringe 时自动使用 margin，并在需要时提供一列宽度。
+  ;; 保持默认的图形 fringe / 终端 margin 切换，不全局强制 margin 模式。
+  (diff-hl-fallback-to-margin t)
+  :config
+  (global-diff-hl-mode 1)
+  ;; 默认在保存后更新；本配置不启用 flydiff，不在每次输入时定时计算差异。
+  ;; Magit 修改暂存区或提交并刷新后同步标记；无需旧的 pre-refresh 钩子。
+  ;; Magit 刷新结束后调用 diff-hl 的同步函数，让文件旁的修改标记跟随仓库状态更新。
+  ;; 这里只登记回调，不会立即打开或刷新 Magit，也不会执行暂存、提交等 Git 操作。
+  (add-hook 'magit-post-refresh-hook #'diff-hl-magit-post-refresh))
 #+end_src
 
 参数菜单由 Transient 显示，使用插件原有英文提示；leader 的用途分组使用中文。
@@ -4833,6 +4833,7 @@ evil-collection 对接，不把它们绑定为全局按键。此设置在首次�
 (with-eval-after-load 'vertico-quick
   (general-define-key
    :keymaps 'vertico-map
+   "C-u" #'delete-minibuffer-contents
    "M-q" #'vertico-quick-insert))  ; Quick insert，按标签字母选候选并填入输入区
 #+end_src
 
