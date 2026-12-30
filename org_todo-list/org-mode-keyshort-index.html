@@ -1,0 +1,38 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Org-mode 快捷键速查表</title>
+<style>body{margin:2vw;background:#eff3f7;color:#192f46;font:14px/1.45 "Microsoft YaHei",sans-serif}table{border-collapse:collapse;background:white;margin:auto;width:100%;max-width:1050px}th,td{padding:7px 13px;text-align:left;border:1px solid #d6e0e8}thead th{background:#17324c;color:white;position:sticky;top:0}tbody th{background:#e3f2f1;color:#11635e;text-align:center;white-space:nowrap}tbody:nth-child(odd) th{background:#e4eef9;color:#234e7b}tbody+tbody{border-top:2px solid #aec2d1}td:first-of-type{font:bold 14px Consolas,monospace;color:#185997;white-space:nowrap}td:nth-last-child(2){white-space:nowrap}tr:hover td{background:#fff6dd}@page{size:A4;margin:10mm}@media print{body{margin:0;font-size:9pt;print-color-adjust:exact}td,th{padding:4px 6px}td:first-of-type{font-size:9pt}thead th{position:static}tbody{break-inside:avoid}}</style>
+<table aria-label="Org-mode 快捷键速查表"><thead><tr><th>分类</th><th>Emacs 快捷键</th><th>实际按键</th><th>功能</th></tr></thead>
+<tbody><tr><th scope="rowgroup" rowspan="2">标题转换</th><td>C-c *</td><td>Ctrl+C，再按 Shift+8</td><td>普通文本与标题相互转换</td></tr>
+<tr><td>C-a → M-RET</td><td>Ctrl+A，再按 Alt+Enter</td><td>在普通文本行首插入标题标记</td></tr></tbody>
+<tbody><tr><th scope="rowgroup" rowspan="4">新建标题</th><td>M-RET</td><td>Alt+Enter</td><td>新建标题，在行中执行可能拆分当前行</td></tr>
+<tr><td>M-S-RET</td><td>Alt+Shift+Enter</td><td>新建同级 TODO</td></tr>
+<tr><td>C-RET</td><td>Ctrl+Enter</td><td>在当前子树末尾新建同级标题</td></tr>
+<tr><td>C-S-RET</td><td>Ctrl+Shift+Enter</td><td>在当前子树末尾新建同级 TODO</td></tr></tbody>
+<tbody><tr><th scope="rowgroup" rowspan="5">调整层级</th><td>M-←</td><td>Alt+←</td><td>当前标题提升一级，减少星号</td></tr>
+<tr><td>M-→</td><td>Alt+→</td><td>当前标题降低一级，增加星号</td></tr>
+<tr><td>M-S-←</td><td>Alt+Shift+←</td><td>当前标题及所有子标题一起提升一级</td></tr>
+<tr><td>M-S-→</td><td>Alt+Shift+→</td><td>当前标题及所有子标题一起降低一级</td></tr>
+<tr><td>TAB</td><td>Tab</td><td>新建空标题时，循环调整层级</td></tr></tbody>
+<tbody><tr><th scope="rowgroup" rowspan="2">调整顺序</th><td>M-↑</td><td>Alt+↑</td><td>与上一个同级子树交换位置</td></tr>
+<tr><td>M-↓</td><td>Alt+↓</td><td>与下一个同级子树交换位置</td></tr></tbody>
+<tbody><tr><th scope="rowgroup" rowspan="5">批量操作</th><td>C-SPC</td><td>Ctrl+空格</td><td>设置标记，移动光标选择区域</td></tr>
+<tr><td>C-c @</td><td>Ctrl+C，再按 Shift+2</td><td>选中当前标题及其全部子标题和正文</td></tr>
+<tr><td>M-←</td><td>Alt+←</td><td>将选区中的标题全部提升一级</td></tr>
+<tr><td>M-→</td><td>Alt+→</td><td>将选区中的标题全部降低一级</td></tr>
+<tr><td>C-c *</td><td>Ctrl+C，再按 Shift+8</td><td>根据选区首行类型，批量添加或移除标题星号</td></tr></tbody>
+<tbody><tr><th scope="rowgroup" rowspan="4">折叠展开</th><td>TAB</td><td>Tab</td><td>在标题上循环展开或折叠当前子树</td></tr>
+<tr><td>S-TAB</td><td>Shift+Tab</td><td>全局切换总览、目录和全部展开</td></tr>
+<tr><td>C-u TAB</td><td>Ctrl+U，再按 Tab</td><td>与 S-TAB 相同，循环切换全局视图</td></tr>
+<tr><td>C-c C-r</td><td>Ctrl+C，再按 Ctrl+R</td><td>显示当前位置的上下文及上级标题</td></tr></tbody>
+<tbody><tr><th scope="rowgroup" rowspan="3">任务状态</th><td>S-←</td><td>Shift+←</td><td>切换到上一个 TODO 状态</td></tr>
+<tr><td>S-→</td><td>Shift+→</td><td>切换到下一个 TODO 状态</td></tr>
+<tr><td>C-c C-t</td><td>Ctrl+C，再按 Ctrl+T</td><td>切换或选择 TODO 状态</td></tr></tbody>
+<tbody><tr><th scope="rowgroup" rowspan="2">日期调整</th><td>S-←</td><td>Shift+←</td><td>在时间戳上，将日期提前一天</td></tr>
+<tr><td>S-→</td><td>Shift+→</td><td>在时间戳上，将日期推后一天</td></tr></tbody>
+<tbody><tr><th scope="rowgroup" rowspan="2">结构管理</th><td>C-c C-w</td><td>Ctrl+C，再按 Ctrl+W</td><td>将任务或子树转移到其他标题下（Refile）</td></tr>
+<tr><td>C-c ^</td><td>Ctrl+C，再按 Shift+6</td><td>对同级标题排序</td></tr></tbody>
+<tbody><tr><th scope="rowgroup" rowspan="5">表格编辑</th><td>C-c C-c</td><td>Ctrl+C，再按 Ctrl+C</td><td>重新对齐当前表格</td></tr>
+<tr><td>TAB</td><td>Tab</td><td>跳到下一个单元格并自动对齐</td></tr>
+<tr><td>C-c -</td><td>Ctrl+C，再按 -</td><td>在当前行下方插入水平分隔线</td></tr>
+<tr><td>C-u C-c -</td><td>Ctrl+U、Ctrl+C，再按 -</td><td>在当前行上方插入水平分隔线</td></tr>
+<tr><td>C-c RET</td><td>Ctrl+C，再按 Enter</td><td>在当前行下方插入水平分隔线并移到下一行</td></tr></tbody>
+</table></html>

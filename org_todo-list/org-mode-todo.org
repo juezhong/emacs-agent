@@ -1,0 +1,142 @@
+#+TODO: TODO(t@) DONIG(d) WAITING(w@/!) | DONE(D!) CANCELED(c@)
+#+TODO: REPORT(r) BUG(b) KNOWNCAUSE(k) | FIXED(f)
+#+title: Emacs TODO-list
+
+在关键词后的括号里用 ! 表示“进入该状态时记录时间戳”，@ 表示“进入该状态时提示写备注”。可以和快捷选择键同时使用：
+
+#+begin_src elisp
+(setq org-todo-keywords
+      '((sequence "TODO(t)" "WAITING(w@/!)" "|" "DONE(d!)" "CANCELED(c@)")))
+#+end_src
+上例的含义是：进入 ~WAITING~ 时记录时间戳并提示写备注，进入 DONE 时记录时间戳，进入 CANCELED 时提示写备注。
+
+# ==================== Org Mode 文件配置说明 ====================
+# 作用：通过文件头部的关键字设置当前 Org 文件的行为，仅对当前文件生效。
+#
+# 配置语法：
+# #+STARTUP: 参数                  设置文件打开时的初始行为。
+#
+# 注释方法：
+# 在配置行最前面添加一个井号和一个空格（# ），即可临时禁用该配置。
+# 删除最前面的井号和空格，即可重新启用该配置。
+# 注意两个井号之间必须保留空格，避免被 Org Mode 识别为普通文本。
+#
+# 常用快捷键：
+# C-x C-;         注释或取消注释当前行。
+# M-;             选中区域后，批量注释或取消注释。
+# C-c C-c         在配置行上重新加载文件配置。
+# C-x C-s         保存当前文件。
+#
+# 注意事项：
+# 1. 修改启动配置后，可以保存并重新打开文件，使配置完整生效。
+# 2. 注释掉某项配置后，将使用 Emacs 的全局默认设置。
+# 3. 同一类互斥参数建议只启用一个，避免配置相互覆盖。
+
+
+# ==================== 文件启动时的内容折叠设置 ====================
+# 作用：控制打开当前 Org 文件时，各级标题、正文及抽屉的默认展开状态。
+#
+# 可选参数：
+# overview        只显示顶级标题，折叠所有子标题和正文。
+# content         显示所有级别的标题，折叠正文。
+# show2levels     只显示第 1～2 级标题。
+# show3levels     只显示第 1～3 级标题。
+# show4levels     只显示第 1～4 级标题。
+# show5levels     只显示第 1～5 级标题。
+# showall         展开所有标题和正文，抽屉仍可保持折叠。
+# showeverything  展开所有内容，包括属性抽屉（PROPERTIES）和日志抽屉（LOGBOOK）。
+#
+# 使用示例：
+# overview        适合快速浏览任务目录。
+# content         适合查看所有任务及其子任务的层级关系。
+# showall         适合阅读任务的详细内容。
+# showeverything  适合查看完整任务信息、状态变更历史及日志记录。
+#
+# 当前配置：
+# 打开文件时默认展开所有内容，方便直接查看全部任务、任务属性、
+# 状态变更历史以及相关日志记录。
+#
+# 常用快捷键：
+# TAB             循环切换当前标题的折叠和展开状态。
+# S-TAB           循环切换整个文件的折叠和展开状态。
+# C-u TAB         循环切换整个文件的折叠和展开状态。
+# C-u C-u TAB     恢复文件启动时的可见状态。
+# C-u C-u C-u TAB 展开所有内容，包括抽屉。
+#
+# 配置开关（在行首添加或删除 "# " 即可禁用或启用）：
+# #+STARTUP: overview
+# #+STARTUP: content
+# #+STARTUP: show2levels
+# #+STARTUP: show3levels
+# #+STARTUP: show4levels
+# #+STARTUP: show5levels
+# #+STARTUP: showall
+#+STARTUP: showeverything
+
+
+# ==================== 文件启动时的链接显示设置 ====================
+# 作用：控制打开当前 Org 文件时，是否隐藏链接的实际地址及方括号。
+#
+# 可选参数：
+# descriptivelinks  隐藏实际地址和方括号，仅显示链接描述（默认行为）。
+# literallinks      显示完整的链接语法，包括实际地址、描述和方括号。
+#
+# 显示示例：
+# 原始链接          [[file:D:/Work/logs/error.log][空指针异常日志]]
+# descriptivelinks  空指针异常日志
+# literallinks      [[file:D:/Work/logs/error.log][空指针异常日志]]
+#
+# 链接语法：
+# [[链接地址]]              仅显示链接地址。
+# [[链接地址][链接描述]]    为链接添加自定义描述。
+#
+# 使用示例：
+# 本地文件    [[file:D:/Work/logs/error.log][异常日志]]
+# 本地目录    [[file:D:/Work/logs/][日志目录]]
+# 相对路径    [[file:./logs/error.log][异常日志]]
+# 指定行号    [[file:D:/Work/main.c::128][查看第128行代码]]
+# 网络地址    [[https://orgmode.org/][Org Mode 官方网站]]
+#
+# 当前配置：
+# 默认显示完整的链接语法，同时保留文件路径和链接描述，
+# 方便查看、复制及修改日志文件路径，适用于 BUG 排查和工作记录。
+#
+# 常用快捷键及命令：
+# C-c C-l                       插入或编辑链接。
+# C-u C-c C-l                   文件路径补全，符合条件时自动使用相对路径。
+# C-u C-u C-c C-l               文件路径补全，强制使用绝对路径。
+# C-c C-l → file:./路径         手动插入相对路径。
+# C-c C-l → file:目录路径/      插入本地目录链接。
+# C-c C-l → file:路径::128      打开文件并跳转到第 128 行。
+# C-c C-l → file:路径::关键字   打开文件并搜索指定关键字。
+# C-c C-l → https://网址        插入网络链接。
+# C-c C-o                       打开光标所在位置的链接。
+# C-u C-c C-o                   强制使用 Emacs 打开本地文件链接。
+# M-x org-toggle-link-display   临时切换完整链接与描述链接的显示方式。
+#
+# 配置开关（在行首添加或删除 "# " 即可禁用或启用）：
+# #+STARTUP: descriptivelinks
+#+STARTUP: literallinks
+
+有一个整理的表格：[[file:d:/Program/workspace/agents_workspace/codex_default_workspace/org-shortcuts/index.html]]
+file:///D:/Program/workspace/agents_workspace/codex_default_workspace/org-shortcuts/index.html
+
+Emacs 快捷键速查
+- [[file:D:/Program/workspace/agents_workspace/codex_default_workspace/org-shortcuts/org-mode.org][Org-mode 快捷键速查]]
+- [[file:D:/Program/workspace/agents_workspace/codex_default_workspace/org-shortcuts/dired.org][Dired 文件管理速查]]
+- [[file:D:/Program/workspace/agents_workspace/codex_default_workspace/org-shortcuts/index.html][Org-mode 快捷键速查（HTML 版）]]
+- [[file:./org-mode-keyshort-index.org][Org-mode 快捷键速查]]
+- [[file:./dired-mode-keyshort-index.org][Dired 文件管理速查]]
+- [[file:./org-mode-keyshort-index.html][Org-mode 快捷键速查（HTML 版）]]
+
+使用 =C-c [= 来添加到 org agenda 文件列表中，也可以通过设置相关的变量来指定文件列表。
+# "Move/add the current file to the top of the agenda file list.
+
+* [2026-12-28 周一]
+** TODO [#A] example1
+* [2026-12-30 周三]
+** TODO example2
+- State "TODO"       from              [2026-12-30 周三 16:53] \\
+  Some text.
+
+** TODO example3
